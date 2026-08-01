@@ -13,12 +13,24 @@ The Model Context Protocol (MCP) is an open standard that enables AI application
 
 ## MCP Protocol Version Support
 
-**Current Implementation: MCP 2025-06-18** ✨
+| Revision | Status | Notes |
+| --- | --- | --- |
+| **2026-07-28** | ✅ Supported (default) | Stateless core: no `initialize` handshake, no `Mcp-Session-Id`, per-request `_meta`, `server/discover`, Multi Round-Trip Requests, cache hints, `subscriptions/listen` |
+| **2025-11-25** | ✅ Supported | Tasks, icons, URL-mode elicitation, tool calls in sampling — the revision Claude Desktop negotiates today |
+| **2025-06-18** | ✅ Supported | Elicitation, structured tool output, `_meta` conventions |
+| 2025-03-26 | ⚠️ Constant only | `MCProtocol::PROTOCOL_VERSION_2025_03_26` still exists but is no longer advertised or negotiated |
 
-- ✅ **Full MCP 2025-06-18 support** - Latest protocol with all new features
-- ✅ **Backward compatibility** - Graceful handling of MCP 2025-03-26 clients  
-- ✅ **Protocol version negotiation** - Automatic feature detection and compatibility
-- ✅ **Zero breaking changes** - Existing 2025-03-26 code continues to work
+```crystal
+MCProtocol::SUPPORTED_PROTOCOL_VERSIONS
+# => ["2026-07-28", "2025-11-25", "2025-06-18"]
+
+# Pick the highest version both sides speak (what server/discover is for)
+MCProtocol.negotiate_protocol_version(["2025-06-18", "2025-11-25"])
+# => "2025-11-25"
+```
+
+This shard is **bindings only** — `JSON::Serializable` schema types with no transport
+layer. Every field carries a doc comment naming the revision that introduced it.
 
 ## ✨ New Features in 2025-06-18
 
