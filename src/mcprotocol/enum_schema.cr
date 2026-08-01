@@ -6,6 +6,11 @@ module MCProtocol
   class EnumSchema
     include JSON::Serializable
 
+    # Default value for the field.
+    #
+    # Introduced in MCP protocol version 2025-11-25.
+    property default : String? = nil
+
     # The schema type, always "string" for enums
     @[JSON::Field(key: "type")]
     getter type : String = "string"
@@ -32,4 +37,4 @@ module MCProtocol
       end
     end
   end
-end 
+end

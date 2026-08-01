@@ -8,6 +8,21 @@ module MCProtocol
 
   class CreateMessageRequestParams
     include JSON::Serializable
+
+    # Tools the client's model may call while servicing this sampling request.
+    #
+    # Introduced in MCP protocol version 2025-11-25.
+    property tools : Array(Tool)? = nil
+
+    # Whether and how the model may call those tools.
+    #
+    # Introduced in MCP protocol version 2025-11-25.
+    property toolChoice : ToolChoice? = nil
+
+    # Present when the client is asking for this request to run as a task.
+    #
+    # Introduced in MCP protocol version 2025-11-25; removed from core in 2026-07-28.
+    property task : TaskMetadata? = nil
     # A request to include context from one or more MCP servers (including the caller), to be attached to the prompt. The client MAY ignore this request.
     getter includeContext : CreateMessageRequestParamsIncludeContext?
     # The maximum number of tokens to sample, as requested by the server. The client MAY choose to sample fewer tokens than requested.
@@ -29,10 +44,23 @@ module MCProtocol
   # A request from the server to sample an LLM via the client. The client has full discretion over which model to select. The client should also inform the user before beginning sampling, to allow them to inspect the request (human in the loop) and decide whether to approve it.
   class CreateMessageRequest
     include JSON::Serializable
+    # JSON-RPC envelope fields. From MCP protocol version 2025-11-25 the schema
+    # models these on the message type itself rather than only on a wrapper.
+    # Settable so a client can assign an id before sending.
+    property id : RequestId? = nil
+    property jsonrpc : String = "2.0"
     getter method : String = "sampling/createMessage"
     getter params : CreateMessageRequestParams
 
     def initialize(@params : CreateMessageRequestParams)
+    end
+
+    # Guards union dispatch inside the `InputRequest` union, whose sibling
+    # `ListRootsRequest` has no required fields and would otherwise match this.
+    def after_initialize
+      unless @method == "sampling/createMessage"
+        raise JSON::SerializableError.new("expected method \"sampling/createMessage\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

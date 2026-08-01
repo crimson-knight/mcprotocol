@@ -8,4 +8,4 @@ module MCProtocol
   # without nested objects or arrays.
   # Used by the elicitation system for form validation.
   alias PrimitiveSchemaDefinition = BooleanSchema | NumberSchema | StringSchema | EnumSchema
-end 
+end

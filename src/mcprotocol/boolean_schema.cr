@@ -24,4 +24,4 @@ module MCProtocol
     def initialize(@default : Bool? = nil, @description : String? = nil, @title : String? = nil)
     end
   end
-end 
+end

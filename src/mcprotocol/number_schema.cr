@@ -6,6 +6,11 @@ module MCProtocol
   class NumberSchema
     include JSON::Serializable
 
+    # Default value for the field.
+    #
+    # Introduced in MCP protocol version 2025-11-25.
+    property default : Float64? = nil
+
     # The schema type, can be "integer" or "number"
     @[JSON::Field(key: "type")]
     getter type : String
@@ -32,4 +37,4 @@ module MCProtocol
       end
     end
   end
-end 
+end

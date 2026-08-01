@@ -42,6 +42,12 @@ module MCProtocol
   class ElicitRequest
     include JSON::Serializable
 
+    # JSON-RPC envelope fields. From MCP protocol version 2025-11-25 the schema
+    # models these on the message type itself rather than only on a wrapper.
+    # Settable so a client can assign an id before sending.
+    property id : RequestId? = nil
+    property jsonrpc : String = "2.0"
+
     # The method name for elicitation requests
     @[JSON::Field(key: "method")]
     getter method : String = "elicitation/create"
@@ -52,5 +58,13 @@ module MCProtocol
 
     def initialize(@params : ElicitRequestParams)
     end
+
+    # Guards union dispatch inside the `InputRequest` union, whose sibling
+    # `ListRootsRequest` has no required fields and would otherwise match this.
+    def after_initialize
+      unless @method == "elicitation/create"
+        raise JSON::SerializableError.new("expected method \"elicitation/create\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
+    end
   end
-end 
+end

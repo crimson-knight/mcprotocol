@@ -1,0 +1,17 @@
+module MCProtocol
+  # A successful JSON-RPC response.
+  #
+  # Introduced as a named type in MCP protocol version 2025-11-25, when
+  # `JSONRPCResponse` was split into a success arm and an error arm. The existing
+  # `JSONRPCResponse` class models the same shape and is retained unchanged.
+  class JSONRPCResultResponse
+    include JSON::Serializable
+
+    getter id : RequestId
+    getter jsonrpc : String = "2.0"
+    getter result : Result
+
+    def initialize(@id : RequestId, @result : Result, @jsonrpc : String = "2.0")
+    end
+  end
+end
