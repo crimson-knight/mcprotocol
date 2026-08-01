@@ -3,12 +3,12 @@ require "./spec_helper"
 describe "Elicitation System" do
   describe MCProtocol::ElicitRequest do
     it "creates a valid elicit request" do
-             # Create a schema for the form
-       properties = Hash(String, MCProtocol::PrimitiveSchemaDefinition).new
-       properties["name"] = MCProtocol::StringSchema.new(description: "Your name")
-       properties["age"] = MCProtocol::NumberSchema.new("integer", minimum: 0, maximum: 120)
-       properties["subscribe"] = MCProtocol::BooleanSchema.new(default: false)
-      
+      # Create a schema for the form
+      properties = Hash(String, MCProtocol::PrimitiveSchemaDefinition).new
+      properties["name"] = MCProtocol::StringSchema.new(description: "Your name")
+      properties["age"] = MCProtocol::NumberSchema.new("integer", minimum: 0, maximum: 120)
+      properties["subscribe"] = MCProtocol::BooleanSchema.new(default: false)
+
       schema = MCProtocol::ElicitRequestSchema.new(properties, required: ["name"])
       params = MCProtocol::ElicitRequestParams.new("Please fill out this form", schema)
       request = MCProtocol::ElicitRequest.new(params)
@@ -20,9 +20,9 @@ describe "Elicitation System" do
       request.params.requested_schema.required.should eq(["name"])
     end
 
-         it "serializes to correct JSON structure" do
-       properties = Hash(String, MCProtocol::PrimitiveSchemaDefinition).new
-       properties["email"] = MCProtocol::StringSchema.new(format: "email")
+    it "serializes to correct JSON structure" do
+      properties = Hash(String, MCProtocol::PrimitiveSchemaDefinition).new
+      properties["email"] = MCProtocol::StringSchema.new(format: "email")
       schema = MCProtocol::ElicitRequestSchema.new(properties)
       params = MCProtocol::ElicitRequestParams.new("Enter your email", schema)
       request = MCProtocol::ElicitRequest.new(params)
@@ -65,9 +65,9 @@ describe "Elicitation System" do
   describe MCProtocol::ElicitResult do
     it "creates accept result with content" do
       content = {
-        "name" => "John Doe",
-        "age" => 30,
-        "active" => true
+        "name"   => "John Doe",
+        "age"    => 30,
+        "active" => true,
       } of String => String | Int32 | Bool
 
       result = MCProtocol::ElicitResult.new("accept", content)
@@ -97,7 +97,7 @@ describe "Elicitation System" do
     it "serializes to correct JSON" do
       content = {"username" => "test", "count" => 42} of String => String | Int32 | Bool
       result = MCProtocol::ElicitResult.new("accept", content)
-      
+
       json = result.to_json
       json.should contain("\"action\":\"accept\"")
       json.should contain("\"content\":")
@@ -136,22 +136,22 @@ describe "Elicitation System" do
 
   describe "Integration: Complete Elicitation Workflow" do
     it "demonstrates complete elicitation flow" do
-             # 1. Server creates an elicitation request
-       properties = Hash(String, MCProtocol::PrimitiveSchemaDefinition).new
-       properties["project_name"] = MCProtocol::StringSchema.new(
-         description: "Name of your project",
-         min_length: 1,
-         max_length: 50
-       )
-       properties["language"] = MCProtocol::EnumSchema.new(
-         ["crystal", "ruby", "python", "javascript"],
-         enum_names: ["Crystal", "Ruby", "Python", "JavaScript"],
-         description: "Programming language"
-       )
-       properties["public"] = MCProtocol::BooleanSchema.new(
-         default: false,
-         description: "Make project public"
-       )
+      # 1. Server creates an elicitation request
+      properties = Hash(String, MCProtocol::PrimitiveSchemaDefinition).new
+      properties["project_name"] = MCProtocol::StringSchema.new(
+        description: "Name of your project",
+        min_length: 1,
+        max_length: 50
+      )
+      properties["language"] = MCProtocol::EnumSchema.new(
+        ["crystal", "ruby", "python", "javascript"],
+        enum_names: ["Crystal", "Ruby", "Python", "JavaScript"],
+        description: "Programming language"
+      )
+      properties["public"] = MCProtocol::BooleanSchema.new(
+        default: false,
+        description: "Make project public"
+      )
 
       schema = MCProtocol::ElicitRequestSchema.new(properties, required: ["project_name", "language"])
       params = MCProtocol::ElicitRequestParams.new("Create a new project", schema)
@@ -168,8 +168,8 @@ describe "Elicitation System" do
       # 4. User fills out the form, client creates response
       user_data = {
         "project_name" => "my-awesome-app",
-        "language" => "crystal",
-        "public" => true
+        "language"     => "crystal",
+        "public"       => true,
       } of String => String | Int32 | Bool
 
       response = MCProtocol::ElicitResult.new("accept", user_data)
@@ -181,11 +181,11 @@ describe "Elicitation System" do
       # 6. Server receives the response
       received_response = MCProtocol::ElicitResult.from_json(response_json)
       received_response.action.should eq("accept")
-      
+
       content = received_response.content.not_nil!
       content["project_name"].should eq("my-awesome-app")
       content["language"].should eq("crystal")
       content["public"].should eq(true)
     end
   end
-end 
+end

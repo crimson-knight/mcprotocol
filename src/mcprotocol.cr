@@ -1,6 +1,6 @@
 require "json"
 require "uri"
-require "./mcprotocol/*"
+require "./mcprotocol/**"
 
 # JSON converter for URI type
 module MCProtocol::URIConverter
@@ -15,11 +15,85 @@ end
 
 module MCProtocol
   VERSION = "1.0.0"
-  
-  # MCP Protocol version constants
-  PROTOCOL_VERSION = "2025-06-18"
-  PREVIOUS_PROTOCOL_VERSION = "2025-03-26"
-  SUPPORTED_PROTOCOL_VERSIONS = [PROTOCOL_VERSION, PREVIOUS_PROTOCOL_VERSION]
+
+  # ---------------------------------------------------------------------------
+  # MCP protocol version constants
+  #
+  # Each revision is named explicitly so callers never have to guess what
+  # `PROTOCOL_VERSION` happens to point at today.
+  # ---------------------------------------------------------------------------
+
+  # The stateless revision: no `initialize` handshake, no `Mcp-Session-Id`,
+  # per-request `_meta`, `server/discover`, MRTR and cache hints.
+  PROTOCOL_VERSION_2026_07_28 = "2026-07-28"
+  # Adds tasks, icons, URL-mode elicitation and tool calls in sampling.
+  PROTOCOL_VERSION_2025_11_25 = "2025-11-25"
+  # Adds elicitation, structured tool output and `_meta` conventions.
+  PROTOCOL_VERSION_2025_06_18 = "2025-06-18"
+  # Retained for identification only; no longer advertised as supported.
+  PROTOCOL_VERSION_2025_03_26 = "2025-03-26"
+
+  # The newest revision this shard implements.
+  PROTOCOL_VERSION = PROTOCOL_VERSION_2026_07_28
+
+  # The revision immediately below `PROTOCOL_VERSION`.
+  #
+  # NOTE: the *value* of this constant changed in this release, from
+  # "2025-03-26" to "2025-11-25", because `PROTOCOL_VERSION` moved up two
+  # revisions. Use the explicit `PROTOCOL_VERSION_*` constants if you need a
+  # fixed value.
+  PREVIOUS_PROTOCOL_VERSION = PROTOCOL_VERSION_2025_11_25
+
+  # The oldest revision this shard still has constants for.
+  LEGACY_PROTOCOL_VERSION = PROTOCOL_VERSION_2025_03_26
+
+  # Versions this shard advertises and will negotiate, newest first.
+  SUPPORTED_PROTOCOL_VERSIONS = [
+    PROTOCOL_VERSION_2026_07_28,
+    PROTOCOL_VERSION_2025_11_25,
+    PROTOCOL_VERSION_2025_06_18,
+  ]
+
+  # Every version this shard can name, including ones it will not negotiate.
+  KNOWN_PROTOCOL_VERSIONS = SUPPORTED_PROTOCOL_VERSIONS + [PROTOCOL_VERSION_2025_03_26]
+
+  # Methods valid in each supported revision.
+  METHODS_BY_PROTOCOL_VERSION = {
+    PROTOCOL_VERSION_2026_07_28 => [
+      "server/discover", "subscriptions/listen", "resources/list",
+      "resources/templates/list", "resources/read", "prompts/list", "prompts/get",
+      "tools/list", "tools/call", "completion/complete", "sampling/createMessage",
+      "roots/list", "elicitation/create",
+      "notifications/cancelled", "notifications/progress", "notifications/message",
+      "notifications/prompts/list_changed", "notifications/resources/list_changed",
+      "notifications/resources/updated", "notifications/tools/list_changed",
+      "notifications/subscriptions/acknowledged",
+    ],
+    PROTOCOL_VERSION_2025_11_25 => [
+      "initialize", "ping", "resources/list", "resources/templates/list",
+      "resources/read", "resources/subscribe", "resources/unsubscribe",
+      "prompts/list", "prompts/get", "tools/list", "tools/call",
+      "logging/setLevel", "completion/complete", "sampling/createMessage",
+      "roots/list", "elicitation/create",
+      "tasks/get", "tasks/list", "tasks/cancel", "tasks/result",
+      "notifications/cancelled", "notifications/initialized", "notifications/progress",
+      "notifications/message", "notifications/prompts/list_changed",
+      "notifications/resources/list_changed", "notifications/resources/updated",
+      "notifications/roots/list_changed", "notifications/tools/list_changed",
+      "notifications/tasks/status", "notifications/elicitation/complete",
+    ],
+    PROTOCOL_VERSION_2025_06_18 => [
+      "initialize", "ping", "resources/list", "resources/templates/list",
+      "resources/read", "resources/subscribe", "resources/unsubscribe",
+      "prompts/list", "prompts/get", "tools/list", "tools/call",
+      "logging/setLevel", "completion/complete", "sampling/createMessage",
+      "roots/list", "elicitation/create",
+      "notifications/cancelled", "notifications/initialized", "notifications/progress",
+      "notifications/message", "notifications/prompts/list_changed",
+      "notifications/resources/list_changed", "notifications/resources/updated",
+      "notifications/roots/list_changed", "notifications/tools/list_changed",
+    ],
+  }
 
   # Hand-rolled
   METHOD_TYPES = {
@@ -95,6 +169,35 @@ module MCProtocol
     "elicitation/create" => {
       ElicitRequest, ElicitResult, JSON::Any?,
     },
+    # Introduced in 2026-07-28
+    "server/discover" => {
+      DiscoverRequest, DiscoverResult, RequestParams,
+    },
+    "subscriptions/listen" => {
+      SubscriptionsListenRequest, SubscriptionsListenResult, SubscriptionsListenRequestParams,
+    },
+    "notifications/subscriptions/acknowledged" => {
+      SubscriptionsAcknowledgedNotification, Nil, SubscriptionsAcknowledgedNotificationParams,
+    },
+    # Introduced in 2025-11-25
+    "tasks/get" => {
+      GetTaskRequest, GetTaskResult, GetTaskRequestParams,
+    },
+    "tasks/list" => {
+      ListTasksRequest, ListTasksResult, PaginatedRequestParams,
+    },
+    "tasks/cancel" => {
+      CancelTaskRequest, CancelTaskResult, CancelTaskRequestParams,
+    },
+    "tasks/result" => {
+      GetTaskPayloadRequest, GetTaskPayloadResult, GetTaskPayloadRequestParams,
+    },
+    "notifications/tasks/status" => {
+      TaskStatusNotification, Nil, TaskStatusNotificationParams,
+    },
+    "notifications/elicitation/complete" => {
+      ElicitationCompleteNotification, Nil, ElicitationCompleteNotificationParams,
+    },
   }
 
   class ParseError < Exception
@@ -103,10 +206,13 @@ module MCProtocol
   class UnsupportedProtocolVersionError < Exception
   end
 
-  # Protocol version negotiation helper
+  # Negotiates a single client-requested version.
+  #
+  # Returns the newest version this shard supports when `requested_version` is
+  # nil, the version itself when it is supported, and raises otherwise.
   def self.negotiate_protocol_version(requested_version : String?) : String
     return PROTOCOL_VERSION if requested_version.nil?
-    
+
     if SUPPORTED_PROTOCOL_VERSIONS.includes?(requested_version)
       requested_version
     else
@@ -114,21 +220,48 @@ module MCProtocol
     end
   end
 
-  # Check if a feature is available in the given protocol version
+  # Negotiates against a list of versions the peer advertises, returning the
+  # highest version both sides support.
+  #
+  # This is the form `server/discover` calls for: from 2026-07-28 a server
+  # advertises every version it speaks in `DiscoverResult#supportedVersions` and
+  # the client picks. `supported` is ordered newest-first, and that order decides
+  # precedence.
+  def self.negotiate_protocol_version(requested_versions : Enumerable(String), supported : Array(String) = SUPPORTED_PROTOCOL_VERSIONS) : String
+    offered = requested_versions.to_a
+    best = supported.find { |version| offered.includes?(version) }
+    return best if best
+
+    raise UnsupportedProtocolVersionError.new("No mutually supported protocol version. Peer offered: #{offered.join(", ")}. Supported versions: #{supported.join(", ")}")
+  end
+
+  # Whether `method` is part of the given protocol revision.
+  def self.method_available?(method : String, protocol_version : String = PROTOCOL_VERSION) : Bool
+    methods = METHODS_BY_PROTOCOL_VERSION[protocol_version]?
+    return false if methods.nil?
+    methods.includes?(method)
+  end
+
+  # Whether a named feature exists in the given protocol revision.
   def self.feature_available?(feature : String, protocol_version : String = PROTOCOL_VERSION) : Bool
     case feature
-    when "elicitation"
-      protocol_version == PROTOCOL_VERSION
-    when "meta_fields"
-      protocol_version == PROTOCOL_VERSION  
-    when "base_metadata_pattern"
-      protocol_version == PROTOCOL_VERSION
-    when "enhanced_tools"
-      protocol_version == PROTOCOL_VERSION
-    when "content_blocks"
-      true # Available in both versions
-    when "basic_protocol"
-      true # Available in both versions
+    when "basic_protocol", "content_blocks"
+      KNOWN_PROTOCOL_VERSIONS.includes?(protocol_version)
+    when "elicitation", "meta_fields", "base_metadata_pattern", "enhanced_tools"
+      # Introduced in 2025-06-18 and carried forward.
+      SUPPORTED_PROTOCOL_VERSIONS.includes?(protocol_version)
+    when "icons", "tool_calls_in_sampling", "url_elicitation"
+      # Introduced in 2025-11-25 and carried forward.
+      protocol_version == PROTOCOL_VERSION_2025_11_25 || protocol_version == PROTOCOL_VERSION_2026_07_28
+    when "tasks"
+      # Core in 2025-11-25 only; moved to an extension in 2026-07-28.
+      protocol_version == PROTOCOL_VERSION_2025_11_25
+    when "stateless", "server_discover", "mrtr", "cache_hints", "subscriptions_listen", "extensions"
+      # Introduced in 2026-07-28.
+      protocol_version == PROTOCOL_VERSION_2026_07_28
+    when "initialize_handshake", "sessions", "logging_set_level", "resource_subscribe"
+      # Removed in 2026-07-28.
+      KNOWN_PROTOCOL_VERSIONS.includes?(protocol_version) && protocol_version != PROTOCOL_VERSION_2026_07_28
     else
       false
     end
@@ -161,7 +294,7 @@ module MCProtocol
 
       method_mapping = METHOD_TYPES[method]?
       raise ParseError.new("Unknown method: #{method}") if method_mapping.nil?
-      
+
       obj_type = method_mapping[0]
     end
 

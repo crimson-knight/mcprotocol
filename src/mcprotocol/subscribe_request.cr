@@ -12,6 +12,11 @@ module MCProtocol
   # Sent from the client to request resources/updated notifications from the server whenever a particular resource changes.
   class SubscribeRequest
     include JSON::Serializable
+    # JSON-RPC envelope fields. From MCP protocol version 2025-11-25 the schema
+    # models these on the message type itself rather than only on a wrapper.
+    # Settable so a client can assign an id before sending.
+    property id : RequestId? = nil
+    property jsonrpc : String = "2.0"
     getter method : String = "resources/subscribe"
     getter params : SubscribeRequestParams
 

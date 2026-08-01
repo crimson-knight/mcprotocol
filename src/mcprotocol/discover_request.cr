@@ -1,0 +1,28 @@
+module MCProtocol
+  # A request asking the server to advertise its supported protocol versions,
+  # capabilities and identity.
+  #
+  # Introduced in MCP protocol version 2026-07-28. Servers **MUST** implement
+  # `server/discover`. Clients **MAY** call it for up-front version selection, or
+  # as a backward-compatibility probe on STDIO, but are not required to: version
+  # negotiation can also happen inline via per-request `_meta`.
+  class DiscoverRequest
+    include JSON::Serializable
+
+    getter id : RequestId?
+    getter jsonrpc : String = "2.0"
+    getter method : String = "server/discover"
+    getter params : RequestParams?
+
+    def initialize(@params : RequestParams? = nil, @id : RequestId? = nil, @jsonrpc : String = "2.0")
+    end
+
+    # Guards union dispatch: without this, a `server/discover` payload could be
+    # decoded as a different all-optional request type.
+    def after_initialize
+      unless @method == "server/discover"
+        raise JSON::SerializableError.new("expected method \"server/discover\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
+    end
+  end
+end

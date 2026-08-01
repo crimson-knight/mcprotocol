@@ -8,10 +8,23 @@ module MCProtocol
   # structure or access specific locations that the client has permission to read from.
   class ListRootsRequest
     include JSON::Serializable
+    # JSON-RPC envelope fields. From MCP protocol version 2025-11-25 the schema
+    # models these on the message type itself rather than only on a wrapper.
+    # Settable so a client can assign an id before sending.
+    property id : RequestId? = nil
+    property jsonrpc : String = "2.0"
     getter method : String = "roots/list"
     getter params : JSON::Any?
 
     def initialize(@params : JSON::Any? = nil)
+    end
+
+    # Guards union dispatch: `ListRootsRequest` has no required fields, so without
+    # this it would match any object inside the `InputRequest` union.
+    def after_initialize
+      unless @method == "roots/list"
+        raise JSON::SerializableError.new("expected method \"roots/list\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

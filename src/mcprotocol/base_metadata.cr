@@ -22,4 +22,4 @@ module MCProtocol
     def initialize(@name : String, @title : String? = nil)
     end
   end
-end 
+end

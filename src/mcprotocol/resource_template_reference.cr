@@ -16,4 +16,4 @@ module MCProtocol
     def initialize(@uri : String)
     end
   end
-end 
+end

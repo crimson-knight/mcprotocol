@@ -71,10 +71,10 @@ describe "Content Block System" do
   end
 
   describe MCProtocol::ContentBlock do
-         it "accepts TextContent as ContentBlock" do
-       text = MCProtocol::TextContent.new("Hello, world!")
-       content_block = text.as(MCProtocol::ContentBlock)
-      
+    it "accepts TextContent as ContentBlock" do
+      text = MCProtocol::TextContent.new("Hello, world!")
+      content_block = text.as(MCProtocol::ContentBlock)
+
       case content_block
       when MCProtocol::TextContent
         content_block.text.should eq("Hello, world!")
@@ -84,9 +84,9 @@ describe "Content Block System" do
       end
     end
 
-         it "accepts ResourceLink as ContentBlock" do
-       link = MCProtocol::ResourceLink.new("test-file", "file:///test.txt")
-       content_block = link.as(MCProtocol::ContentBlock)
+    it "accepts ResourceLink as ContentBlock" do
+      link = MCProtocol::ResourceLink.new("test-file", "file:///test.txt")
+      content_block = link.as(MCProtocol::ContentBlock)
 
       case content_block
       when MCProtocol::ResourceLink
@@ -97,13 +97,13 @@ describe "Content Block System" do
       end
     end
 
-         it "accepts ImageContent as ContentBlock" do
-       image = MCProtocol::ImageContent.new("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==", "image/png")
-       content_block = image.as(MCProtocol::ContentBlock)
+    it "accepts ImageContent as ContentBlock" do
+      image = MCProtocol::ImageContent.new("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==", "image/png")
+      content_block = image.as(MCProtocol::ContentBlock)
 
-             case content_block
-       when MCProtocol::ImageContent
-         content_block.mimeType.should eq("image/png")
+      case content_block
+      when MCProtocol::ImageContent
+        content_block.mimeType.should eq("image/png")
         content_block.type.should eq("image")
       else
         fail "Expected ImageContent"
@@ -113,8 +113,8 @@ describe "Content Block System" do
     it "allows mixed content block arrays" do
       text = MCProtocol::TextContent.new("Here's a file:")
       link = MCProtocol::ResourceLink.new("example", "file:///example.txt", title: "Example File")
-      
-             content_blocks = [text.as(MCProtocol::ContentBlock), link.as(MCProtocol::ContentBlock)]
+
+      content_blocks = [text.as(MCProtocol::ContentBlock), link.as(MCProtocol::ContentBlock)]
       content_blocks.size.should eq(2)
 
       # Verify we can process the mixed array
@@ -199,4 +199,4 @@ describe "Content Block System" do
       json_array[1].should contain("config.json")
     end
   end
-end 
+end
