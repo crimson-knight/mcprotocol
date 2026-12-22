@@ -1,6 +1,6 @@
 module MCProtocol
   module Errors
-    # The method does not exist or is not available.
+    # Reports a missing or unavailable method.
     #
     # Standard JSON-RPC; named in the MCP schema from 2026-07-28.
     class MethodNotFoundError

@@ -1,7 +1,5 @@
 module MCProtocol
-  # Supplies a URL to open so
-  # the user can complete an interaction out of band (an OAuth consent screen, a
-  # payment flow, a web form).
+  # Provides a URL for an out-of-band interaction such as a consent screen.
   #
   # Introduced in MCP protocol version 2025-11-25.
   class ElicitRequestURLParams

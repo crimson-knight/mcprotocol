@@ -1,6 +1,6 @@
 module MCProtocol
   module Errors
-    # Internal JSON-RPC error.
+    # Reports an internal JSON-RPC error.
     #
     # Standard JSON-RPC; named in the MCP schema from 2026-07-28.
     class InternalError

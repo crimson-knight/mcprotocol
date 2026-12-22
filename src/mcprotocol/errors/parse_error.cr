@@ -1,6 +1,6 @@
 module MCProtocol
   module Errors
-    # Invalid JSON was received by the server.
+    # Reports invalid JSON received by the server.
     #
     # Standard JSON-RPC; named in the MCP schema from 2026-07-28.
     class ParseError

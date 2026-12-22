@@ -1,5 +1,5 @@
 module MCProtocol
-  # Carries the `_meta` envelope carried by 2026-07-28 results.
+  # Carries metadata for results in 2026-07-28.
   #
   # Introduced in MCP protocol version 2026-07-28. Unknown keys are preserved
   # verbatim through `JSON::Serializable::Unmapped`.

@@ -14,7 +14,7 @@ module MCProtocol::Errors
     end
   end
 
-  # Reports UnsupportedProtocolVersion failures using JSON-RPC code -32022.
+  # Reports an unsupported protocol version using JSON-RPC code -32022.
   class UnsupportedProtocolVersionError
     include JSON::Serializable
 

@@ -1,6 +1,5 @@
 module MCProtocol
-  # Any JSON value. Named explicitly by the 2026-07-28 schema (`JSONValue`) when
-  # `structuredContent` and the tool schemas were loosened to accept any JSON.
+  # Represents the unrestricted JSON output introduced for `structuredContent`.
   #
   # Introduced in 2026-07-28. Modeled as `JSON::Any`, which already represents
   # the full JSON value space in Crystal.

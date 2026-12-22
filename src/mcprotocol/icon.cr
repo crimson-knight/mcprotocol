@@ -1,5 +1,5 @@
 module MCProtocol
-  # An optionally-sized icon that can be displayed in a user interface.
+  # Describes an icon with optional sizes and a theme.
   #
   # Introduced in MCP protocol version 2025-11-25. Attached to `Implementation`,
   # `Prompt`, `Resource`, `ResourceTemplate`, `ResourceLink` and `Tool` via their

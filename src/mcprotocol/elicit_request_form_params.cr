@@ -1,8 +1,7 @@
 require "./elicit_request"
 
 module MCProtocol
-  # Asks the client to collect
-  # structured data from the user against a restricted JSON Schema.
+  # Requests structured input using a restricted JSON Schema.
   #
   # Introduced in MCP protocol version 2025-11-25, when elicitation gained an
   # explicit `mode` discriminator so URL-mode could be added alongside it. This is

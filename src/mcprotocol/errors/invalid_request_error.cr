@@ -1,6 +1,6 @@
 module MCProtocol
   module Errors
-    # The JSON sent is not a valid Request object.
+    # Reports an invalid JSON-RPC request.
     #
     # Standard JSON-RPC; named in the MCP schema from 2026-07-28.
     class InvalidRequestError

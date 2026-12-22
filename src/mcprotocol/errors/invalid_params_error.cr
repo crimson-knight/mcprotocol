@@ -1,6 +1,6 @@
 module MCProtocol
   module Errors
-    # Invalid method parameters. From 2026-07-28 this also covers 'resource not found', which moved here from -32002 to align with JSON-RPC.
+    # Reports invalid method parameters. From 2026-07-28 this also covers 'resource not found', which moved here from -32002 to align with JSON-RPC.
     #
     # Standard JSON-RPC; named in the MCP schema from 2026-07-28.
     class InvalidParamsError

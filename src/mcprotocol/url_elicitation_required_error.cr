@@ -21,7 +21,7 @@ module MCProtocol
     end
   end
 
-  # Reports URLElicitationRequired failures using JSON-RPC code -32042.
+  # Requests URL elicitation using JSON-RPC code -32042.
   class URLElicitationRequiredError
     include JSON::Serializable
 

@@ -1,6 +1,5 @@
 module MCProtocol
-  # Params of a task status notification: the notification envelope merged with
-  # the task's current state.
+  # Combines notification metadata with the current task state.
   #
   # Introduced in MCP protocol version 2025-11-25.
   class TaskStatusNotificationParams
@@ -33,7 +32,7 @@ module MCProtocol
     end
   end
 
-  # Sent by the server when a task changes state.
+  # Reports a change in task state.
   #
   # Introduced in MCP protocol version 2025-11-25; removed from core in 2026-07-28.
   class TaskStatusNotification

@@ -13,7 +13,7 @@ module MCProtocol::Errors
     end
   end
 
-  # Reports MissingRequiredClientCapability failures using JSON-RPC code -32021.
+  # Reports a missing client capability using JSON-RPC code -32021.
   class MissingRequiredClientCapabilityError
     include JSON::Serializable
 

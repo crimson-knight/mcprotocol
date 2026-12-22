@@ -1,6 +1,5 @@
 module MCProtocol
-  # Carries the `_meta` envelope of a `subscriptions/listen` result, which MUST carry the
-  # subscription identifier the server minted for the stream.
+  # Identifies the subscription that the server opened for the client.
   #
   # Introduced in MCP protocol version 2026-07-28.
   class SubscriptionsListenResultMetaObject

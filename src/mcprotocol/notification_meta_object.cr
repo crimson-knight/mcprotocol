@@ -1,6 +1,5 @@
 module MCProtocol
-  # Carries the `_meta` envelope carried by 2026-07-28 notifications delivered on a
-  # `subscriptions/listen` stream.
+  # Identifies the stream that delivered a notification in 2026-07-28.
   #
   # Introduced in MCP protocol version 2026-07-28.
   class NotificationMetaObject

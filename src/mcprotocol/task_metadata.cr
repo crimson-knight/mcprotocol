@@ -1,6 +1,5 @@
 module MCProtocol
-  # Opt-in marker a client attaches to a request to ask that it be executed as a
-  # task rather than answered inline.
+  # Requests asynchronous task execution and an optional retention time.
   #
   # Introduced in MCP protocol version 2025-11-25; removed from core in 2026-07-28.
   struct TaskMetadata

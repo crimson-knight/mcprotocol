@@ -3,8 +3,7 @@ require "./elicit_request"
 require "./list_roots_request"
 
 module MCProtocol
-  # One request for additional information, carried inside an
-  # `InputRequiredResult` under the Multi Round-Trip Requests (MRTR) pattern.
+  # Requests additional input inside an `InputRequiredResult` during a retry.
   #
   # Introduced in MCP protocol version 2026-07-28. MRTR replaces server-initiated
   # requests: instead of the server sending `roots/list`, `sampling/createMessage`

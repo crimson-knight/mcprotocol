@@ -17,7 +17,7 @@ module MCProtocol
     end
   end
 
-  # Sent by the server on a `subscriptions/listen` stream to confirm which
+  # Confirms on a `subscriptions/listen` stream which
   # notification types the client is now subscribed to.
   #
   # Introduced in MCP protocol version 2026-07-28.

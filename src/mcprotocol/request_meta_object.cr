@@ -1,5 +1,5 @@
 module MCProtocol
-  # Carries the `_meta` envelope carried by every 2026-07-28 request.
+  # Describes the client and protocol revision for one 2026-07-28 request.
   #
   # Introduced in MCP protocol version 2026-07-28, which removed the
   # `initialize` / `notifications/initialized` handshake and made every request

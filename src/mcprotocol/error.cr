@@ -1,11 +1,11 @@
 require "./jsonrpc_error"
 
 module MCProtocol
-  # A JSON-RPC error object: `code`, `message` and optional `data`.
+  # Carries the JSON-RPC code, message, and optional data.
   #
   # Named `Error` by the schema from MCP protocol version 2025-11-25 onward, when
   # the error object was factored out of `JSONRPCError` so it could be reused by
-  # the specialised error responses. This shard already modeled that exact shape
+  # the specialized error responses. This shard already modeled that exact shape
   # as `JSONRPCErrorError`, so `Error` is an alias rather than a duplicate type.
   #
   # NOTE: this is a JSON payload type, not an exception. The raisable

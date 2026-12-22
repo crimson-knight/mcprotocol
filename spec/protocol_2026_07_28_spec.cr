@@ -49,7 +49,7 @@ describe "MCP 2025-11-25 and 2026-07-28 support" do
       end
     end
 
-    it "honours a caller-supplied server support list" do
+    it "honors a caller-supplied server support list" do
       MCProtocol.negotiate_protocol_version(["2026-07-28", "2025-06-18"], ["2025-06-18"]).should eq("2025-06-18")
     end
   end
@@ -274,7 +274,7 @@ describe "MCP 2025-11-25 and 2026-07-28 support" do
       JSON.parse(result.to_json)["_meta"]["io.modelcontextprotocol/subscriptionId"].as_s.should eq("sub-1")
     end
 
-    it "round-trips the acknowledgement notification" do
+    it "round-trips the acknowledgment notification" do
       notif = MCProtocol::SubscriptionsAcknowledgedNotification.from_json(
         %({"jsonrpc":"2.0","method":"notifications/subscriptions/acknowledged","params":{"notifications":{"toolsListChanged":true}}}))
       notif.method.should eq("notifications/subscriptions/acknowledged")

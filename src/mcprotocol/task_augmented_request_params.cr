@@ -1,5 +1,5 @@
 module MCProtocol
-  # Request params that may opt the request into task execution.
+  # Allows the caller to request task execution.
   #
   # Introduced in MCP protocol version 2025-11-25; removed from core in 2026-07-28.
   class TaskAugmentedRequestParams

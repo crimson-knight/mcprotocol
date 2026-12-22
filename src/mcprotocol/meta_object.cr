@@ -1,5 +1,5 @@
 module MCProtocol
-  # An open-ended `_meta` object. Keys are namespaced strings; the
+  # Represents an open-ended `_meta` object. Keys are namespaced strings; the
   # `io.modelcontextprotocol/` prefix is reserved by the specification.
   #
   # Named explicitly by the 2026-07-28 schema, which promoted `_meta` from an
