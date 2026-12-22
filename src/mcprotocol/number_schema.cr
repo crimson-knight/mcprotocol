@@ -21,19 +21,26 @@ module MCProtocol
 
     # Optional minimum value constraint
     @[JSON::Field(key: "minimum")]
-    getter minimum : Int32?
+    getter minimum : Float64?
 
     # Optional maximum value constraint
     @[JSON::Field(key: "maximum")]
-    getter maximum : Int32?
+    getter maximum : Float64?
 
     # Optional title for UI display
     @[JSON::Field(key: "title")]
     getter title : String?
 
-    def initialize(@type : String, @description : String? = nil, @minimum : Int32? = nil, @maximum : Int32? = nil, @title : String? = nil)
+    def initialize(@type : String, @description : String? = nil, @minimum : Float64? = nil, @maximum : Float64? = nil, @title : String? = nil)
       unless ["integer", "number"].includes?(@type)
         raise ArgumentError.new("NumberSchema type must be 'integer' or 'number'")
+      end
+    end
+
+    # Checks the field type before union dispatch accepts this branch.
+    def after_initialize : Nil
+      unless @type == "number" || @type == "integer"
+        raise JSON::SerializableError.new("expected number or integer, got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)
       end
     end
   end

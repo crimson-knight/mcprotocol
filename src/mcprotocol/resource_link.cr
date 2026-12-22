@@ -39,7 +39,7 @@ module MCProtocol
     #
     # This can be used by Hosts to display file sizes and estimate context window usage.
     @[JSON::Field(key: "size")]
-    getter size : Int32?
+    getter size : UInt64?
 
     # Intended for UI and end-user contexts — optimized to be human-readable and easily understood,
     # even by those unfamiliar with domain-specific terminology.
@@ -58,7 +58,7 @@ module MCProtocol
     @[JSON::Field(key: "uri")]
     getter uri : String
 
-    def initialize(@name : String, @uri : String, @description : String? = nil, @mime_type : String? = nil, @size : Int32? = nil, @title : String? = nil, @annotations : AnnotatedAnnotations? = nil, @meta : Hash(String, JSON::Any)? = nil)
+    def initialize(@name : String, @uri : String, @description : String? = nil, @mime_type : String? = nil, @size : UInt64? = nil, @title : String? = nil, @annotations : AnnotatedAnnotations? = nil, @meta : Hash(String, JSON::Any)? = nil)
       @type = "resource_link"
     end
 

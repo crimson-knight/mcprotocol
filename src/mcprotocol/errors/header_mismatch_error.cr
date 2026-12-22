@@ -13,10 +13,20 @@ module MCProtocol
       CODE = -32020
 
       getter error : Error
+      @[JSON::Field(converter: MCProtocol::RequestIdConverter)]
       getter id : RequestId?
-      getter jsonrpc : String = "2.0"
+      @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
+      getter jsonrpc : String
 
       def initialize(@error : Error, @id : RequestId? = nil, @jsonrpc : String = "2.0")
+        after_initialize
+      end
+
+      # Checks this error's assigned JSON-RPC code.
+      def after_initialize : Nil
+        unless @error.code == CODE
+          raise JSON::SerializableError.new("expected code #{CODE}, got #{@error.code}", self.class.to_s, "code", 0, 0, nil)
+        end
       end
 
       # Builds the response with this error class's allocated code.

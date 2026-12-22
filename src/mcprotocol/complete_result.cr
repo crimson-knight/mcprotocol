@@ -4,11 +4,11 @@ module MCProtocol
     # Indicates whether there are additional completion options beyond those provided in the current response, even if the exact total is unknown.
     getter hasMore : Bool?
     # The total number of completion options available. This can exceed the number of values actually sent in the response.
-    getter total : Int64?
+    getter total : UInt64?
     # An array of completion values. Must not exceed 100 items.
     getter values : Array(String)
 
-    def initialize(@values : Array(String), @hasMore : Bool? = nil, @total : Int64? = nil)
+    def initialize(@values : Array(String), @hasMore : Bool? = nil, @total : UInt64? = nil)
     end
   end
 

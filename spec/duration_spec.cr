@@ -1,9 +1,9 @@
 require "./spec_helper"
 
-private def check_duration(type : T.class, field : String, fields : String) forall T
+private def check_unsigned(type : T.class, field : String, fields : String) forall T
   describe type do
     describe ".from_json" do
-      it "preserves one millisecond in #{field}" do
+      it "preserves one unit in #{field}" do
         json = "{" + [%("#{field}":1), fields].reject(&.empty?).join(",") + "}"
         JSON.parse(type.from_json(json).to_json).should eq(JSON.parse(json))
       end
@@ -21,7 +21,7 @@ private def check_duration(type : T.class, field : String, fields : String) fora
         {"-1", "18446744073709551616", "0.5", %("1")}.each do |duration|
           it "rejects #{field} = #{duration}" do
             json = "{" + [%("#{field}":#{duration}), fields].reject(&.empty?).join(",") + "}"
-            message = type == MCProtocol::CacheableResult ? "Can't read UInt64" : "Couldn't parse (UInt64 | Nil) from #{duration}"
+            message = (type == MCProtocol::CacheableResult || type == MCProtocol::CreateMessageRequestParams) ? "Can't read UInt64" : "Couldn't parse (UInt64 | Nil) from #{duration}"
             error = expect_raises(JSON::SerializableError, message) { type.from_json(json) }
             error.attribute.should eq(field)
           end
@@ -32,23 +32,23 @@ private def check_duration(type : T.class, field : String, fields : String) fora
 end
 
 cache = %("resultType":"complete","cacheScope":"private")
-check_duration(MCProtocol::CacheableResult, "ttlMs", cache)
-check_duration(MCProtocol::DiscoverResult, "ttlMs", %(#{cache},"supportedVersions":[],"capabilities":{}))
-check_duration(MCProtocol::ListToolsResult, "ttlMs", %("tools":[]))
-check_duration(MCProtocol::ListPromptsResult, "ttlMs", %("prompts":[]))
-check_duration(MCProtocol::ListResourcesResult, "ttlMs", %("resources":[]))
-check_duration(MCProtocol::ListResourceTemplatesResult, "ttlMs", %("resourceTemplates":[]))
-check_duration(MCProtocol::ReadResourceResult, "ttlMs", %("contents":[]))
-check_duration(MCProtocol::TaskMetadata, "ttl", "")
+check_unsigned(MCProtocol::CacheableResult, "ttlMs", cache)
+check_unsigned(MCProtocol::DiscoverResult, "ttlMs", %(#{cache},"supportedVersions":[],"capabilities":{}))
+check_unsigned(MCProtocol::ListToolsResult, "ttlMs", %("tools":[]))
+check_unsigned(MCProtocol::ListPromptsResult, "ttlMs", %("prompts":[]))
+check_unsigned(MCProtocol::ListResourcesResult, "ttlMs", %("resources":[]))
+check_unsigned(MCProtocol::ListResourceTemplatesResult, "ttlMs", %("resourceTemplates":[]))
+check_unsigned(MCProtocol::ReadResourceResult, "ttlMs", %("contents":[]))
+check_unsigned(MCProtocol::TaskMetadata, "ttl", "")
 task_fields = %("taskId":"t","createdAt":"a","lastUpdatedAt":"b","status":"working")
-check_duration(MCProtocol::Task, "ttl", task_fields)
-check_duration(MCProtocol::Task, "pollInterval", %(#{task_fields},"ttl":null))
-check_duration(MCProtocol::GetTaskResult, "ttl", task_fields)
-check_duration(MCProtocol::GetTaskResult, "pollInterval", %(#{task_fields},"ttl":null))
-check_duration(MCProtocol::CancelTaskResult, "ttl", task_fields)
-check_duration(MCProtocol::CancelTaskResult, "pollInterval", %(#{task_fields},"ttl":null))
-check_duration(MCProtocol::TaskStatusNotificationParams, "ttl", task_fields)
-check_duration(MCProtocol::TaskStatusNotificationParams, "pollInterval", %(#{task_fields},"ttl":null))
+check_unsigned(MCProtocol::Task, "ttl", task_fields)
+check_unsigned(MCProtocol::Task, "pollInterval", %(#{task_fields},"ttl":null))
+check_unsigned(MCProtocol::GetTaskResult, "ttl", task_fields)
+check_unsigned(MCProtocol::GetTaskResult, "pollInterval", %(#{task_fields},"ttl":null))
+check_unsigned(MCProtocol::CancelTaskResult, "ttl", task_fields)
+check_unsigned(MCProtocol::CancelTaskResult, "pollInterval", %(#{task_fields},"ttl":null))
+check_unsigned(MCProtocol::TaskStatusNotificationParams, "ttl", task_fields)
+check_unsigned(MCProtocol::TaskStatusNotificationParams, "pollInterval", %(#{task_fields},"ttl":null))
 
 describe "Task capabilities" do
   describe ".from_json" do
@@ -93,3 +93,12 @@ describe "Task capabilities" do
     end
   end
 end
+
+check_unsigned(MCProtocol::StringSchema, "minLength", %("type":"string"))
+check_unsigned(MCProtocol::StringSchema, "maxLength", %("type":"string"))
+check_unsigned(MCProtocol::MultiSelectEnumSchema, "minItems", %("type":"array","items":{"type":"string","enum":[]}))
+check_unsigned(MCProtocol::MultiSelectEnumSchema, "maxItems", %("type":"array","items":{"type":"string","enum":[]}))
+check_unsigned(MCProtocol::ResourceLink, "size", %("name":"x","type":"resource_link","uri":"file:///a"))
+check_unsigned(MCProtocol::Resource, "size", %("name":"x","uri":"file:///a"))
+check_unsigned(MCProtocol::CompleteResultCompletion, "total", %("values":[]))
+check_unsigned(MCProtocol::CreateMessageRequestParams, "maxTokens", %("messages":[]))

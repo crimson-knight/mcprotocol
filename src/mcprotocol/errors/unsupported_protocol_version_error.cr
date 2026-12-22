@@ -21,7 +21,9 @@ module MCProtocol::Errors
     CODE = UnsupportedProtocolVersionData::CODE
 
     getter error : Errors::RequiredErrorPayload(UnsupportedProtocolVersionData)
+    @[JSON::Field(converter: MCProtocol::RequestIdConverter)]
     getter id : RequestId?
+    @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
     getter jsonrpc : String
 
     # Wraps typed error details in a JSON-RPC response.

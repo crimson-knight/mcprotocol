@@ -28,7 +28,7 @@ module MCProtocol
 
     # The schema type, always "object"
     @[JSON::Field(key: "type")]
-    getter type : String = "object"
+    getter type : String
 
     # Properties mapping field names to their schema definitions
     @[JSON::Field(key: "properties")]
@@ -39,6 +39,14 @@ module MCProtocol
     getter required : Array(String)?
 
     def initialize(@properties : Hash(String, PrimitiveSchemaDefinition), @required : Array(String)? = nil)
+      @type = "object"
+    end
+
+    # Checks the field type before union dispatch accepts this branch.
+    def after_initialize : Nil
+      unless @type == "object"
+        raise JSON::SerializableError.new("expected type \"object\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 
@@ -81,7 +89,9 @@ module MCProtocol
     # JSON-RPC envelope fields. From MCP protocol version 2025-11-25 the schema
     # models these on the message type itself rather than only on a wrapper.
     # Settable so a client can assign an id before sending.
+    @[JSON::Field(converter: MCProtocol::RequestIdConverter)]
     property id : RequestId? = nil
+    @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
     property jsonrpc : String?
 
     # The method name for elicitation requests

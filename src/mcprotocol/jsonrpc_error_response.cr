@@ -9,7 +9,9 @@ module MCProtocol
     include JSON::Serializable
 
     getter error : Error
+    @[JSON::Field(converter: MCProtocol::RequestIdConverter)]
     getter id : RequestId?
+    @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
     getter jsonrpc : String
 
     def initialize(@error : Error, @id : RequestId? = nil, @jsonrpc : String = "2.0")

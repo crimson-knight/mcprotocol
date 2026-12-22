@@ -9,7 +9,9 @@ module MCProtocol
   class ReadResourceResultResponse
     include JSON::Serializable
 
+    @[JSON::Field(converter: MCProtocol::RequestIdConverter)]
     getter id : RequestId
+    @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
     getter jsonrpc : String
     getter result : InputRequiredResult | ReadResourceResult
 

@@ -18,6 +18,7 @@ module MCProtocol
   # Notification of a log message passed from server to client. If no logging/setLevel request has been sent from the client, the server MAY decide which messages to send automatically.
   class LoggingMessageNotification
     include JSON::Serializable
+    @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
     property jsonrpc : String = "2.0"
     getter method : String = "notifications/message"
     getter params : LoggingMessageNotificationParams

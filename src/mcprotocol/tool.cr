@@ -5,9 +5,16 @@ module MCProtocol
     include JSON::Serializable::Unmapped
     getter properties : JSON::Any?
     getter required : Array(String)?
-    getter type : String = "object"
+    getter type : String
 
     def initialize(@properties : JSON::Any? = nil, @required : Array(String)? = nil, @type : String = "object")
+    end
+
+    # Checks the field type before union dispatch accepts this branch.
+    def after_initialize : Nil
+      unless @type == "object"
+        raise JSON::SerializableError.new("expected type \"object\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 
@@ -15,12 +22,13 @@ module MCProtocol
   class Tool
     include JSON::Serializable
 
+    # Supplies optional hints about tool behavior.
+    property annotations : ToolAnnotations? = nil
+
     # Declares whether this tool may or must be invoked as a task.
     #
     # Introduced in MCP protocol version 2025-11-25; removed from `Tool` in
     # 2026-07-28 when tasks moved into the `io.modelcontextprotocol/tasks` extension.
-    property annotations : ToolAnnotations? = nil
-
     property execution : ToolExecution? = nil
 
     # Optional set of sized icons the client can display in a user interface.

@@ -24,6 +24,7 @@ module WireConstructors
       it "builds metadata and discovery requests" do
         meta = RequestMetaObject.new("2026-07-28", ClientCapabilities.new)
         params = RequestParams.new(meta)
+        params.meta.should eq(meta)
         golden(DiscoverRequest.new(params, id), %({"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}))
         golden(InputResponseRequestParams.new(requestState: "s"), %({"requestState":"s"}))
         golden(ResourceRequestParams.new(uri, LegacyRequestMetaObject.new("p")), %({"uri":"file:///a","_meta":{"progressToken":"p"}}))
@@ -35,6 +36,7 @@ module WireConstructors
 
       it "builds the typed result envelopes and both retry branches" do
         complete = CompleteResult.new(CompleteResultCompletion.new(["a"]))
+        complete.completion.values.should eq(["a"])
         response(CompleteResultResponse.new(id, complete), %({"completion":{"values":["a"]}}))
         discover = DiscoverResult.new(["2026-07-28"], ServerCapabilities.new)
         response(DiscoverResultResponse.new(id, discover), %({"resultType":"complete","ttlMs":0,"cacheScope":"public","supportedVersions":["2026-07-28"],"capabilities":{}}))
@@ -58,6 +60,7 @@ module WireConstructors
 
       it "builds subscription requests and acknowledgments" do
         filter = SubscriptionFilter.new(toolsListChanged: true)
+        filter.toolsListChanged.should be_true
         golden(SubscriptionsListenRequest.new(SubscriptionsListenRequestParams.new(filter), id),
           %({"jsonrpc":"2.0","id":1,"method":"subscriptions/listen","params":{"notifications":{"toolsListChanged":true}}}))
         golden(SubscriptionsAcknowledgedNotification.new(SubscriptionsAcknowledgedNotificationParams.new(filter)),
@@ -72,6 +75,7 @@ module WireConstructors
         golden(CancelTaskRequest.new(CancelTaskRequestParams.new("t"), id), %({"jsonrpc":"2.0","id":1,"method":"tasks/cancel","params":{"taskId":"t"}}))
         golden(ListTasksRequest.new(PaginatedRequestParams.new("c"), id), %({"jsonrpc":"2.0","id":1,"method":"tasks/list","params":{"cursor":"c"}}))
         task = Task.new("t", TaskStatus::Working, "a", "b")
+        task.status.should eq(TaskStatus::Working)
         fields = %("taskId":"t","status":"working","createdAt":"a","lastUpdatedAt":"b","ttl":null)
         meta = {"n" => id}
         golden(CreateTaskResult.new(task, meta), %({"task":{#{fields}},"_meta":{"n":1}}))
@@ -92,10 +96,11 @@ module WireConstructors
         use = ToolUseContent.new("1", "search", {} of String => JSON::Any)
         blocks = [use] of SamplingMessageContentBlock
         message = SamplingMessage.new(blocks, Role::Assistant)
+        message.content.should eq(blocks)
         golden(message, %({"role":"assistant","content":[{"type":"tool_use","id":"1","name":"search","input":{}}]}))
         golden(CreateMessageResult.new(blocks, "m", Role::Assistant), %({"role":"assistant","model":"m","content":[{"type":"tool_use","id":"1","name":"search","input":{}}]}))
         golden(ToolResultContent.new("1", Array(ContentBlock).new, structuredContent: JSON::Any.new(false)), %({"type":"tool_result","toolUseId":"1","content":[],"structuredContent":false}))
-        sampling = CreateMessageRequestParams.new(1_i64, Array(SamplingMessage).new, CreateMessageRequestParamsIncludeContext::ThisServer)
+        sampling = CreateMessageRequestParams.new(1_u64, Array(SamplingMessage).new, CreateMessageRequestParamsIncludeContext::ThisServer)
         golden(CreateMessageRequest.new(sampling), %({"method":"sampling/createMessage","params":{"maxTokens":1,"messages":[],"includeContext":"thisServer"}}))
         schema = ElicitRequestSchema.new({} of String => PrimitiveSchemaDefinition)
         golden(ElicitRequest.new(ElicitRequestFormParams.new("go", schema)), %({"method":"elicitation/create","params":{"mode":"form","message":"go","requestedSchema":{"type":"object","properties":{}}}}))
@@ -104,7 +109,15 @@ module WireConstructors
         golden(ElicitResult.new("accept", {"choices" => ["a"]} of String => String | Array(String) | Int64 | Bool), %({"action":"accept","content":{"choices":["a"]}}))
       end
 
+      it "builds single and multiple choice forms" do
+        option = EnumOption.new("a", "A")
+        option.value.should eq("a")
+        golden(TitledSingleSelectEnumSchema.new([option]), %({"type":"string","oneOf":[{"const":"a","title":"A"}]}))
+        golden(MultiSelectEnumSchema.new(TitledEnumItems.new([option])), %({"type":"array","items":{"anyOf":[{"const":"a","title":"A"}]}}))
+      end
+
       it "builds standard JSON-RPC errors" do
+        Errors::ParseError.new("bad").data.should be_nil
         golden(Errors::ParseError.new("bad"), %({"code":-32700,"message":"bad"}))
         golden(Errors::InvalidRequestError.new("bad"), %({"code":-32600,"message":"bad"}))
         golden(Errors::MethodNotFoundError.new("bad"), %({"code":-32601,"message":"bad"}))
@@ -115,6 +128,7 @@ module WireConstructors
 
       context "at the boundary" do
         it "retains empty legacy parameters and annotations" do
+          AnnotatedAnnotations.new.priority.should be_nil
           golden(Annotated.new(AnnotatedAnnotations.new), %({"annotations":{}}))
           golden(EmbeddedResource.new(TextResourceContents.new("a", uri), EmbeddedResourceAnnotations.new), %({"annotations":{},"type":"resource","resource":{"uri":"file:///a","text":"a"}}))
           golden(ImageContent.new("a", "image/png", ImageContentAnnotations.new), %({"annotations":{},"type":"image","data":"a","mimeType":"image/png"}))
@@ -129,6 +143,7 @@ module WireConstructors
         end
 
         it "constructs stateful requests" do
+          PaginatedRequestParams.new.cursor.should be_nil
           init = InitializeRequestParams.new(ClientCapabilities.new, Implementation.new("x", "1"), "2025-11-25")
           golden(InitializeRequest.new(init), %({"jsonrpc":"2.0","method":"initialize","params":{"capabilities":{},"clientInfo":{"name":"x","version":"1"},"protocolVersion":"2025-11-25"}}))
           golden(PingRequest.new, %({"jsonrpc":"2.0","method":"ping"}))
@@ -148,6 +163,7 @@ module WireConstructors
         end
 
         it "omits IDs from all nine original notification constructors" do
+          InitializedNotification.new.responds_to?(:id).should be_false
           golden(InitializedNotification.new, %({"jsonrpc":"2.0","method":"notifications/initialized"}))
           golden(CancelledNotification.new(CancelledNotificationParams.new(id)), %({"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1}}))
           golden(LoggingMessageNotification.new(LoggingMessageNotificationParams.new(id, LoggingLevel::Info)), %({"jsonrpc":"2.0","method":"notifications/message","params":{"data":1,"level":"info"}}))

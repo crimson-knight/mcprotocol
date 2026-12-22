@@ -11,7 +11,7 @@ module MCProtocol
     # multiplexing several listen streams can route it.
     #
     # Introduced in 2026-07-28.
-    @[JSON::Field(key: "io.modelcontextprotocol/subscriptionId")]
+    @[JSON::Field(key: "io.modelcontextprotocol/subscriptionId", converter: MCProtocol::RequestIdConverter)]
     getter subscription_id : RequestId?
 
     def initialize(@subscription_id : RequestId? = nil)

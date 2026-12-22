@@ -22,6 +22,7 @@ module MCProtocol
   class SubscriptionsAcknowledgedNotification
     include JSON::Serializable
 
+    @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
     getter jsonrpc : String
     getter method : String
     getter params : SubscriptionsAcknowledgedNotificationParams

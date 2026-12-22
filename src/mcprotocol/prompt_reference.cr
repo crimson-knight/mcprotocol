@@ -10,9 +10,16 @@ module MCProtocol
     # If not provided, the name field serves as the fallback for UI display.
     getter title : String?
 
-    getter type : String = "ref/prompt"
+    getter type : String
 
     def initialize(@name : String, @type : String = "ref/prompt", @title : String? = nil)
+    end
+
+    # Checks the field type before union dispatch accepts this branch.
+    def after_initialize : Nil
+      unless @type == "ref/prompt"
+        raise JSON::SerializableError.new("expected type \"ref/prompt\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

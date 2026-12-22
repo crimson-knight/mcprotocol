@@ -9,6 +9,7 @@ module MCProtocol
     # The ID of the request to cancel.
     #
     # This MUST correspond to the ID of a request previously issued in the same direction.
+    @[JSON::Field(converter: MCProtocol::RequestIdConverter)]
     getter requestId : RequestId
 
     def initialize(@requestId : RequestId, @reason : String? = nil)
@@ -24,6 +25,7 @@ module MCProtocol
   # A client MUST NOT attempt to cancel its `initialize` request.
   class CancelledNotification
     include JSON::Serializable
+    @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
     property jsonrpc : String = "2.0"
     getter method : String = "notifications/cancelled"
     getter params : CancelledNotificationParams

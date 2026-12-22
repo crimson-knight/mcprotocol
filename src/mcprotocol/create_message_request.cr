@@ -34,7 +34,7 @@ module MCProtocol
     # A request to include context from one or more MCP servers (including the caller), to be attached to the prompt. The client MAY ignore this request.
     getter includeContext : CreateMessageRequestParamsIncludeContext?
     # The maximum number of tokens to sample, as requested by the server. The client MAY choose to sample fewer tokens than requested.
-    getter maxTokens : Int64
+    getter maxTokens : UInt64
     getter messages : Array(SamplingMessage)
     # Optional metadata to pass through to the LLM provider. The format of this metadata is provider-specific.
     getter metadata : JSON::Any?
@@ -45,7 +45,7 @@ module MCProtocol
     getter systemPrompt : String?
     getter temperature : Float64?
 
-    def initialize(@maxTokens : Int64, @messages : Array(SamplingMessage), @includeContext : CreateMessageRequestParamsIncludeContext? = nil, @metadata : JSON::Any? = nil, @modelPreferences : ModelPreferences? = nil, @stopSequences : Array(String)? = nil, @systemPrompt : String? = nil, @temperature : Float64? = nil)
+    def initialize(@maxTokens : UInt64, @messages : Array(SamplingMessage), @includeContext : CreateMessageRequestParamsIncludeContext? = nil, @metadata : JSON::Any? = nil, @modelPreferences : ModelPreferences? = nil, @stopSequences : Array(String)? = nil, @systemPrompt : String? = nil, @temperature : Float64? = nil)
     end
   end
 
@@ -55,7 +55,9 @@ module MCProtocol
     # JSON-RPC envelope fields. From MCP protocol version 2025-11-25 the schema
     # models these on the message type itself rather than only on a wrapper.
     # Settable so a client can assign an id before sending.
+    @[JSON::Field(converter: MCProtocol::RequestIdConverter)]
     property id : RequestId? = nil
+    @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
     property jsonrpc : String?
     getter method : String
     getter params : CreateMessageRequestParams

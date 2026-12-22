@@ -10,7 +10,7 @@ module MCProtocol
     # The identifier the server assigned to this subscription. Required.
     #
     # Introduced in 2026-07-28.
-    @[JSON::Field(key: "io.modelcontextprotocol/subscriptionId")]
+    @[JSON::Field(key: "io.modelcontextprotocol/subscriptionId", converter: MCProtocol::RequestIdConverter)]
     getter subscription_id : RequestId
 
     # Identifies the server software.

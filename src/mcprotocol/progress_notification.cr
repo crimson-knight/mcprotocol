@@ -19,6 +19,7 @@ module MCProtocol
   # An out-of-band notification used to inform the receiver of a progress update for a long-running request.
   class ProgressNotification
     include JSON::Serializable
+    @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
     property jsonrpc : String = "2.0"
     getter method : String = "notifications/progress"
     getter params : ProgressNotificationParams
