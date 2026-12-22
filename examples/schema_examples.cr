@@ -17,7 +17,7 @@ module SchemaExamples
       title: "Enable Advanced Features",
       default: false
     )
-    
+
     puts "✅ Boolean Schema:"
     puts enable_feature.to_pretty_json
     puts
@@ -30,7 +30,7 @@ module SchemaExamples
       min_length: 5,
       max_length: 100
     )
-    
+
     puts "📧 String Schema (Email):"
     puts email_field.to_pretty_json
     puts
@@ -40,10 +40,10 @@ module SchemaExamples
       "integer",
       description: "User's age in years",
       title: "Age",
-      minimum: 13,  # COPPA compliance
+      minimum: 13, # COPPA compliance
       maximum: 120
     )
-    
+
     puts "🔢 Number Schema (Age):"
     puts age_field.to_pretty_json
     puts
@@ -55,7 +55,7 @@ module SchemaExamples
       description: "Priority level for task processing",
       title: "Priority Level"
     )
-    
+
     puts "📋 Enum Schema (Priority):"
     puts priority_field.to_pretty_json
   end
@@ -71,7 +71,7 @@ module SchemaExamples
       title: "Website",
       format: "uri"
     )
-    
+
     puts "🌐 URI Format:"
     puts website_field.to_pretty_json
     puts
@@ -82,7 +82,7 @@ module SchemaExamples
       title: "Date of Birth",
       format: "date"
     )
-    
+
     puts "📅 Date Format:"
     puts birthday_field.to_pretty_json
     puts
@@ -93,7 +93,7 @@ module SchemaExamples
       title: "Appointment Time",
       format: "date-time"
     )
-    
+
     puts "⏰ Date-Time Format:"
     puts appointment_field.to_pretty_json
   end
@@ -141,18 +141,18 @@ module SchemaExamples
     # Combine into complete form schema
     form_schema = MCProtocol::ElicitRequestSchema.new(
       properties: {
-        "username" => username_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "email" => email_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "age" => age_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "country" => country_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "newsletter" => newsletter_schema.as(MCProtocol::PrimitiveSchemaDefinition)
+        "username"   => username_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "email"      => email_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "age"        => age_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "country"    => country_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "newsletter" => newsletter_schema.as(MCProtocol::PrimitiveSchemaDefinition),
       },
       required: ["username", "email", "age", "country"]
     )
 
     puts "📝 Complete Registration Form Schema:"
     puts form_schema.to_pretty_json
-    
+
     form_schema
   end
 
@@ -218,13 +218,13 @@ module SchemaExamples
 
     schema = MCProtocol::ElicitRequestSchema.new(
       properties: {
-        "name" => name_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "type" => type_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "name"     => name_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "type"     => type_schema.as(MCProtocol::PrimitiveSchemaDefinition),
         "language" => language_schema.as(MCProtocol::PrimitiveSchemaDefinition),
         "teamSize" => team_size_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "public" => public_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "license" => license_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "repoUrl" => repo_url_schema.as(MCProtocol::PrimitiveSchemaDefinition)
+        "public"   => public_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "license"  => license_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "repoUrl"  => repo_url_schema.as(MCProtocol::PrimitiveSchemaDefinition),
       },
       required: ["name", "type", "language", "teamSize", "public", "license"]
     )
@@ -290,12 +290,12 @@ module SchemaExamples
 
     schema = MCProtocol::ElicitRequestSchema.new(
       properties: {
-        "name" => name_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "method" => method_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "path" => path_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "requireAuth" => auth_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "rateLimit" => rate_limit_schema.as(MCProtocol::PrimitiveSchemaDefinition),
-        "responseFormat" => format_schema.as(MCProtocol::PrimitiveSchemaDefinition)
+        "name"           => name_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "method"         => method_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "path"           => path_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "requireAuth"    => auth_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "rateLimit"      => rate_limit_schema.as(MCProtocol::PrimitiveSchemaDefinition),
+        "responseFormat" => format_schema.as(MCProtocol::PrimitiveSchemaDefinition),
       },
       required: ["name", "method", "path", "requireAuth", "rateLimit", "responseFormat"]
     )
@@ -335,14 +335,14 @@ module SchemaExamples
   def run_all_examples
     puts "🎯 Schema Definition System Examples"
     puts "=" * 50
-    
+
     basic_schema_examples
     string_format_examples
     user_registration_form_schema
     project_configuration_schema
     api_endpoint_schema
     demonstrate_schema_validation
-    
+
     puts "\n✨ All schema examples completed!"
     puts "Use these patterns to create robust, user-friendly forms in your MCP applications."
   end
@@ -351,4 +351,4 @@ end
 # Run examples if executed directly
 if PROGRAM_NAME.includes?("schema_examples")
   SchemaExamples.run_all_examples
-end 
+end

@@ -1,6 +1,6 @@
 require "../src/mcprotocol"
 
-# Content Blocks System Examples  
+# Content Blocks System Examples
 # Demonstrates the MCP 2025-06-18 enhanced content block system with ResourceLink
 
 module ContentBlocksExample
@@ -16,21 +16,21 @@ module ContentBlocksExample
       "Welcome to the enhanced MCP protocol! This text content supports rich metadata and improved functionality.",
       meta: {"source" => JSON::Any.new("welcome_guide")}
     )
-    
+
     puts "📝 Text Content Block:"
     puts text_content.to_pretty_json
     puts
 
-    # Image content  
+    # Image content
     image_content = MCProtocol::ImageContent.new(
       data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChAHW",
       mimeType: "image/png",
       meta: {
         "description" => JSON::Any.new("Sample 1x1 pixel image"),
-        "created_by" => JSON::Any.new("content_generator")
+        "created_by"  => JSON::Any.new("content_generator"),
       }
     )
-    
+
     puts "🖼️  Image Content Block:"
     puts image_content.to_pretty_json
     puts
@@ -44,7 +44,7 @@ module ContentBlocksExample
       ),
       meta: {"context" => JSON::Any.new("help_system")}
     )
-    
+
     puts "📁 Embedded Resource Block:"
     puts embedded_resource.to_pretty_json
   end
@@ -61,11 +61,11 @@ module ContentBlocksExample
       title: "User Guide PDF",
       description: "Comprehensive user guide for the application",
       meta: {
-        "file_size" => JSON::Any.new("2.4MB"),
-        "last_updated" => JSON::Any.new("2025-06-18T10:30:00Z")
+        "file_size"    => JSON::Any.new("2.4MB"),
+        "last_updated" => JSON::Any.new("2025-06-18T10:30:00Z"),
       }
     )
-    
+
     puts "📄 File Resource Link:"
     puts file_link.to_pretty_json
     puts
@@ -78,10 +78,10 @@ module ContentBlocksExample
       description: "Live API documentation with interactive examples",
       meta: {
         "requires_auth" => JSON::Any.new(true),
-        "rate_limited" => JSON::Any.new(false)
+        "rate_limited"  => JSON::Any.new(false),
       }
     )
-    
+
     puts "🌐 Web Resource Link:"
     puts web_link.to_pretty_json
     puts
@@ -94,10 +94,10 @@ module ContentBlocksExample
       description: "Real-time user behavior analytics from the database",
       meta: {
         "row_count" => JSON::Any.new(15420),
-        "updated" => JSON::Any.new("live")
+        "updated"   => JSON::Any.new("live"),
       }
     )
-    
+
     puts "🗄️  Database Resource Link:"
     puts db_link.to_pretty_json
   end
@@ -110,29 +110,29 @@ module ContentBlocksExample
     # Create mixed content for a rich message
     content_blocks = [
       MCProtocol::TextContent.new("Here's a summary of the project status:").as(MCProtocol::ContentBlock),
-      
+
       MCProtocol::ResourceLink.new(
         name: "project_dashboard",
         uri: "https://dashboard.example.com/project/123",
         title: "Project Dashboard",
         description: "Live project metrics and progress tracking"
       ).as(MCProtocol::ContentBlock),
-      
+
       MCProtocol::TextContent.new("\nKey metrics from the latest report:").as(MCProtocol::ContentBlock),
-      
+
       MCProtocol::ResourceLink.new(
         name: "metrics_report",
         uri: "file:///reports/weekly_metrics.xlsx",
         title: "Weekly Metrics Report",
         description: "Detailed performance metrics for the current sprint"
       ).as(MCProtocol::ContentBlock),
-      
+
       MCProtocol::TextContent.new("\nTeam photo from our latest meeting:").as(MCProtocol::ContentBlock),
-      
+
       MCProtocol::ImageContent.new(
         data: "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
         mimeType: "image/gif"
-      ).as(MCProtocol::ContentBlock)
+      ).as(MCProtocol::ContentBlock),
     ]
 
     puts "🎯 Rich Content Message with Mixed Blocks:"
@@ -158,11 +158,11 @@ module ContentBlocksExample
       content: primary_content.as(MCProtocol::ContentBlock),
       role: MCProtocol::Role::User
     )
-    
+
     puts "📩 Prompt Message with Content:"
     puts prompt_message.to_pretty_json
     puts
-    
+
     # Additional resource link example (separate content block)
     resource_content = MCProtocol::ResourceLink.new(
       name: "financial_report",
@@ -170,7 +170,7 @@ module ContentBlocksExample
       title: "Q4 Financial Report",
       description: "Quarterly financial performance report with detailed analysis"
     )
-    
+
     # Create another prompt message with resource link
     resource_message = MCProtocol::PromptMessage.new(
       content: resource_content.as(MCProtocol::ContentBlock),
@@ -189,24 +189,24 @@ module ContentBlocksExample
     # Create content blocks for tool result
     result_content = [
       MCProtocol::TextContent.new("File processing completed successfully.").as(MCProtocol::ContentBlock),
-      
+
       MCProtocol::ResourceLink.new(
         name: "processed_file",
         uri: "file:///output/processed_data.json",
         title: "Processed Data Output",
         description: "JSON file containing the processed results"
       ).as(MCProtocol::ContentBlock),
-      
-      MCProtocol::TextContent.new("Processing statistics:\n- Records processed: 1,247\n- Errors encountered: 0\n- Processing time: 2.3 seconds").as(MCProtocol::ContentBlock)
+
+      MCProtocol::TextContent.new("Processing statistics:\n- Records processed: 1,247\n- Errors encountered: 0\n- Processing time: 2.3 seconds").as(MCProtocol::ContentBlock),
     ]
 
     # Structured content data (convert to JSON::Any)
     structured_content_hash = {
-      "status" => JSON::Any.new("success"),
+      "status"           => JSON::Any.new("success"),
       "recordsProcessed" => JSON::Any.new(1247),
-      "errors" => JSON::Any.new(0),
+      "errors"           => JSON::Any.new(0),
       "processingTimeMs" => JSON::Any.new(2300),
-      "outputFile" => JSON::Any.new("/output/processed_data.json")
+      "outputFile"       => JSON::Any.new("/output/processed_data.json"),
     }
     structured_content = JSON::Any.new(structured_content_hash)
 
@@ -230,12 +230,12 @@ module ContentBlocksExample
     documented_text = MCProtocol::TextContent.new(
       "This is a code snippet that demonstrates the new feature implementation.",
       meta: {
-        "content_type" => JSON::Any.new("code_snippet"),
-        "language" => JSON::Any.new("crystal"),
-        "author" => JSON::Any.new("development_team"),
-        "created_at" => JSON::Any.new("2025-06-18T14:30:00Z"),
-        "tags" => JSON::Any.new(["example", "tutorial", "new_feature"].map { |s| JSON::Any.new(s) }),
-        "confidence_score" => JSON::Any.new(0.95)
+        "content_type"     => JSON::Any.new("code_snippet"),
+        "language"         => JSON::Any.new("crystal"),
+        "author"           => JSON::Any.new("development_team"),
+        "created_at"       => JSON::Any.new("2025-06-18T14:30:00Z"),
+        "tags"             => JSON::Any.new(["example", "tutorial", "new_feature"].map { |s| JSON::Any.new(s) }),
+        "confidence_score" => JSON::Any.new(0.95),
       }
     )
 
@@ -248,13 +248,13 @@ module ContentBlocksExample
       data: "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAAQAAAAEAB",
       mimeType: "image/png",
       meta: {
-        "content_type" => JSON::Any.new("architecture_diagram"),
-        "diagram_type" => JSON::Any.new("system_architecture"),
-        "created_by" => JSON::Any.new("architect"),
-        "dimensions" => JSON::Any.new("1920x1080"),
-        "created_at" => JSON::Any.new("2025-06-18T09:15:00Z"),
-        "version" => JSON::Any.new("2.1"),
-        "components_shown" => JSON::Any.new(["api", "database", "cache", "frontend"].map { |s| JSON::Any.new(s) })
+        "content_type"     => JSON::Any.new("architecture_diagram"),
+        "diagram_type"     => JSON::Any.new("system_architecture"),
+        "created_by"       => JSON::Any.new("architect"),
+        "dimensions"       => JSON::Any.new("1920x1080"),
+        "created_at"       => JSON::Any.new("2025-06-18T09:15:00Z"),
+        "version"          => JSON::Any.new("2.1"),
+        "components_shown" => JSON::Any.new(["api", "database", "cache", "frontend"].map { |s| JSON::Any.new(s) }),
       }
     )
 
@@ -269,12 +269,12 @@ module ContentBlocksExample
       title: "Project X Specification",
       description: "Confidential project specification document",
       meta: {
-        "security_level" => JSON::Any.new("confidential"),
+        "security_level"     => JSON::Any.new("confidential"),
         "requires_clearance" => JSON::Any.new(true),
-        "access_logged" => JSON::Any.new(true),
-        "expiry_date" => JSON::Any.new("2025-12-31"),
-        "department" => JSON::Any.new("research_and_development"),
-        "classification" => JSON::Any.new("internal_use_only")
+        "access_logged"      => JSON::Any.new(true),
+        "expiry_date"        => JSON::Any.new("2025-12-31"),
+        "department"         => JSON::Any.new("research_and_development"),
+        "classification"     => JSON::Any.new("internal_use_only"),
       }
     )
 
@@ -317,7 +317,7 @@ module ContentBlocksExample
   def run_all_examples
     puts "🎯 Content Blocks System Examples"
     puts "=" * 50
-    
+
     basic_content_blocks
     resource_link_examples
     mixed_content_examples
@@ -325,7 +325,7 @@ module ContentBlocksExample
     call_tool_result_example
     metadata_patterns_example
     content_validation_example
-    
+
     puts "\n✨ All content block examples completed!"
     puts "Use these patterns to create rich, interactive content in your MCP applications."
   end
@@ -334,4 +334,4 @@ end
 # Run examples if executed directly
 if PROGRAM_NAME.includes?("content_blocks_example")
   ContentBlocksExample.run_all_examples
-end 
+end

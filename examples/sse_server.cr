@@ -19,14 +19,14 @@ class SSEMCPServer
         inputSchema: MCProtocol::ToolInputSchema.new(
           properties: JSON::Any.new({
             "message" => JSON::Any.new({
-              "type" => JSON::Any.new("string"),
-              "description" => JSON::Any.new("Message to echo back")
-            })
+              "type"        => JSON::Any.new("string"),
+              "description" => JSON::Any.new("Message to echo back"),
+            }),
           }),
           required: ["message"],
           type: "object"
         )
-      )
+      ),
     ]
 
     @resources = [
@@ -41,7 +41,7 @@ class SSEMCPServer
         name: "Server Logs",
         description: "Recent server log entries",
         mimeType: "text/plain"
-      )
+      ),
     ]
 
     @server = HTTP::Server.new do |context|
@@ -102,14 +102,14 @@ class SSEMCPServer
     loop do
       begin
         status = {
-          "timestamp" => Time.utc.to_rfc3339,
+          "timestamp"   => Time.utc.to_rfc3339,
           "connections" => 1,
-          "uptime" => Time.utc.to_unix - @start_time.to_unix
+          "uptime"      => Time.utc.to_unix - @start_time.to_unix,
         }
-        
+
         send_sse_message(context, status.to_json, "status")
         sleep 5.seconds
-        
+
         break if context.response.closed?
       rescue ex
         puts "SSE loop error: #{ex.message}"
@@ -124,9 +124,10 @@ class SSEMCPServer
 
     begin
       # Parse JSON-RPC message
-      request = MCProtocol.parse_message(body)
+      request = MCProtocol.parse_message(body, protocol_version: MCProtocol::PROTOCOL_VERSION_2025_11_25)
+      return unless request.is_a?(MCProtocol::ClientRequest)
       response = handle_mcp_request(request)
-      
+
       if response
         send_sse_message(context, response.to_json, "response")
       end
@@ -160,37 +161,37 @@ class SSEMCPServer
 
   private def handle_initialize_request(request : MCProtocol::InitializeRequest)
     puts "Handling initialize request from client: #{request.params.clientInfo.name}"
-    
+
     {
       "jsonrpc" => "2.0",
-      "id" => 1, # Should match request ID
-      "result" => {
+      "id"      => 1, # Should match request ID
+      "result"  => {
         "protocolVersion" => "2024-11-05",
-        "capabilities" => {
+        "capabilities"    => {
           "tools" => {
-            "listChanged" => true
+            "listChanged" => true,
           },
           "resources" => {
-            "subscribe" => false,
-            "listChanged" => true
+            "subscribe"   => false,
+            "listChanged" => true,
           },
-          "logging" => {} of String => JSON::Any
+          "logging" => {} of String => JSON::Any,
         },
         "serverInfo" => {
-          "name" => "sse-mcp-server",
-          "version" => "1.0.0"
-        }
-      }
+          "name"    => "sse-mcp-server",
+          "version" => "1.0.0",
+        },
+      },
     }
   end
 
   private def handle_list_tools_request(request : MCProtocol::ListToolsRequest)
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => {
-        "tools" => @tools.map(&.to_json).map { |t| JSON.parse(t) }
-      }
+      "id"      => 1,
+      "result"  => {
+        "tools" => @tools.map(&.to_json).map { |t| JSON.parse(t) },
+      },
     }
   end
 
@@ -203,43 +204,43 @@ class SSEMCPServer
       result = {
         "content" => [{
           "type" => "text",
-          "text" => "Current timestamp: #{Time.utc.to_rfc3339}"
+          "text" => "Current timestamp: #{Time.utc.to_rfc3339}",
         }],
-        "isError" => false
+        "isError" => false,
       }
     when "echo_message"
       message = arguments.try(&.["message"]?.try(&.as_s?)) || "No message provided"
       result = {
         "content" => [{
-          "type" => "text", 
-          "text" => "Echo from SSE server: #{message}"
+          "type" => "text",
+          "text" => "Echo from SSE server: #{message}",
         }],
-        "isError" => false
+        "isError" => false,
       }
     else
       result = {
         "content" => [{
           "type" => "text",
-          "text" => "Unknown tool: #{tool_name}"
+          "text" => "Unknown tool: #{tool_name}",
         }],
-        "isError" => true
+        "isError" => true,
       }
     end
 
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => result
+      "id"      => 1,
+      "result"  => result,
     }
   end
 
   private def handle_list_resources_request(request : MCProtocol::ListResourcesRequest)
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => {
-        "resources" => @resources.map(&.to_json).map { |r| JSON.parse(r) }
-      }
+      "id"      => 1,
+      "result"  => {
+        "resources" => @resources.map(&.to_json).map { |r| JSON.parse(r) },
+      },
     }
   end
 
@@ -247,48 +248,48 @@ class SSEMCPServer
     uri = request.params.uri.to_s
 
     content = case uri
-    when "sse://localhost:#{@port}/status"
-      {
-        "timestamp" => Time.utc.to_rfc3339,
-        "server" => "SSE MCP Server",
-        "version" => "1.0.0",
-        "tools_count" => @tools.size,
-        "resources_count" => @resources.size
-      }.to_json
-    when "sse://localhost:#{@port}/logs"
-      "#{Time.utc.to_rfc3339} - Server started\n#{Time.utc.to_rfc3339} - Resource accessed: #{uri}"
-    else
-      "Resource not found: #{uri}"
-    end
+              when "sse://localhost:#{@port}/status"
+                {
+                  "timestamp"       => Time.utc.to_rfc3339,
+                  "server"          => "SSE MCP Server",
+                  "version"         => "1.0.0",
+                  "tools_count"     => @tools.size,
+                  "resources_count" => @resources.size,
+                }.to_json
+              when "sse://localhost:#{@port}/logs"
+                "#{Time.utc.to_rfc3339} - Server started\n#{Time.utc.to_rfc3339} - Resource accessed: #{uri}"
+              else
+                "Resource not found: #{uri}"
+              end
 
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => {
+      "id"      => 1,
+      "result"  => {
         "contents" => [{
-          "uri" => uri,
+          "uri"      => uri,
           "mimeType" => uri.ends_with?("/status") ? "application/json" : "text/plain",
-          "text" => content
-        }]
-      }
+          "text"     => content,
+        }],
+      },
     }
   end
 
   private def handle_ping_request(request : MCProtocol::PingRequest)
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => {} of String => JSON::Any
+      "id"      => 1,
+      "result"  => {} of String => JSON::Any,
     }
   end
 
   private def handle_health_check(context)
     context.response.content_type = "application/json"
     status = {
-      "status" => "healthy",
-      "timestamp" => Time.utc.to_rfc3339,
+      "status"      => "healthy",
+      "timestamp"   => Time.utc.to_rfc3339,
       "mcp_version" => "2024-11-05",
-      "endpoints" => ["/mcp", "/health", "/docs"]
+      "endpoints"   => ["/mcp", "/health", "/docs"],
     }
     context.response.print status.to_json
   end
@@ -377,11 +378,11 @@ class SSEMCPServer
   private def create_error_response(code : Int32, message : String)
     {
       "jsonrpc" => "2.0",
-      "id" => nil,
-      "error" => {
-        "code" => code,
-        "message" => message
-      }
+      "id"      => nil,
+      "error"   => {
+        "code"    => code,
+        "message" => message,
+      },
     }
   end
 
@@ -412,4 +413,4 @@ if port_index = ARGV.index("--port")
 end
 
 server = SSEMCPServer.new(port)
-server.start 
+server.start
