@@ -1,35 +1,20 @@
 name: mcprotocol
-version: 1.0.0
+version: 2.0.0
 
 authors:
   - Margret Riegert <margret@eowyn.net>
 
 description: |
-  A Crystal implementation of Anthropic's Model Context Protocol (MCP), 
-  providing type-safe bindings for building MCP servers and clients.
-  
-  Features:
-  - Complete MCP protocol support (2025-06-18 with 2025-03-26 compatibility)
-  - Hand-crafted Crystal classes with full type safety
-  - Elicitation system for structured user input
-  - Enhanced metadata and schema definition support
-  - Server-Sent Events (SSE) support for real-time communication
-  - JSON-RPC 2.0 compliant message handling
-  - Type-safe tool, resource, and prompt definitions
-  - Comprehensive examples and documentation
+  Crystal bindings for Model Context Protocol messages, version negotiation,
+  discovery, subscriptions, sampling, and elicitation.
+  Supports MCP 2026-07-28, 2025-11-25, and 2025-06-18.
 
-crystal: ">= 1.15.1"
+crystal: ">= 1.19.0"
 
 license: MIT
 
-homepage: https://github.com/nobodywasishere/mcprotocol
-repository: https://github.com/nobodywasishere/mcprotocol
-
-# development_dependencies:
-  # crygen: 
-  #   github: tamdaz/crygen
-  #   branch: main
-  # Note: Code generation library removed - using hand-crafted implementations
+homepage: https://github.com/crimson-knight/mcprotocol
+repository: https://github.com/crimson-knight/mcprotocol
 
 targets:
   mcprotocol:
