@@ -1,6 +1,7 @@
 module MCProtocol
   class ResourceTemplateAnnotations
     include JSON::Serializable
+    include AnnotationPriority
     # Describes who the intended customer of this object or data is.
     #
     # It can include multiple entries to indicate content useful for multiple audiences (e.g., `["user", "assistant"]`).

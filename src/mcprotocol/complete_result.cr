@@ -10,6 +10,13 @@ module MCProtocol
 
     def initialize(@values : Array(String), @hasMore : Bool? = nil, @total : UInt64? = nil)
     end
+
+    # Enforces the maximum number of suggestions in one response.
+    def after_initialize : Nil
+      if @values.size > 100
+        raise JSON::SerializableError.new("expected at most 100 completion values", self.class.to_s, "values", 0, 0, nil)
+      end
+    end
   end
 
   # The server's response to a completion/complete request

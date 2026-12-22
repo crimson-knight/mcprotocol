@@ -14,6 +14,7 @@ module MCProtocol
     # Introduced in 2025-11-25.
     getter task : Task
 
+    # Returns a newly created task with optional metadata.
     def initialize(@task : Task, @meta : MetaObject? = nil)
     end
   end

@@ -1,5 +1,5 @@
 module MCProtocol
-  # The `_meta` envelope of a `subscriptions/listen` result, which MUST carry the
+  # Carries the `_meta` envelope of a `subscriptions/listen` result, which MUST carry the
   # subscription identifier the server minted for the stream.
   #
   # Introduced in MCP protocol version 2026-07-28.
@@ -19,6 +19,7 @@ module MCProtocol
     @[JSON::Field(key: "io.modelcontextprotocol/serverInfo")]
     getter server_info : Implementation?
 
+    # Identifies the new subscription and optional server.
     def initialize(@subscription_id : RequestId, @server_info : Implementation? = nil)
     end
   end

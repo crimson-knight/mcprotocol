@@ -13,6 +13,7 @@ module MCProtocol
     # Introduced in 2025-11-25.
     getter task : TaskMetadata?
 
+    # Attaches optional task settings to a request.
     def initialize(@task : TaskMetadata? = nil, @meta : Hash(String, JSON::Any)? = nil)
     end
   end

@@ -5,7 +5,7 @@ module MCProtocol
   #
   # Named `Error` by the schema from MCP protocol version 2025-11-25 onward, when
   # the error object was factored out of `JSONRPCError` so it could be reused by
-  # the specialised error responses. This shard already modelled that exact shape
+  # the specialised error responses. This shard already modeled that exact shape
   # as `JSONRPCErrorError`, so `Error` is an alias rather than a duplicate type.
   #
   # NOTE: this is a JSON payload type, not an exception. The raisable

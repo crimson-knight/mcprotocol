@@ -1,5 +1,5 @@
 module MCProtocol
-  # The `_meta` envelope carried by 2026-07-28 notifications delivered on a
+  # Carries the `_meta` envelope carried by 2026-07-28 notifications delivered on a
   # `subscriptions/listen` stream.
   #
   # Introduced in MCP protocol version 2026-07-28.
@@ -14,6 +14,7 @@ module MCProtocol
     @[JSON::Field(key: "io.modelcontextprotocol/subscriptionId", converter: MCProtocol::RequestIdConverter)]
     getter subscription_id : RequestId?
 
+    # Identifies the subscription that produced this notification.
     def initialize(@subscription_id : RequestId? = nil)
     end
   end

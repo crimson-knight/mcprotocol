@@ -1,8 +1,10 @@
 module MCProtocol
+  # Identifies the task whose output is requested.
   class GetTaskPayloadRequestParams
     include JSON::Serializable
     getter taskId : String
 
+    # Identifies the completed task.
     def initialize(@taskId : String)
     end
   end
@@ -22,6 +24,7 @@ module MCProtocol
     getter method : String
     getter params : GetTaskPayloadRequestParams
 
+    # Requests the result of a completed task.
     def initialize(@params : GetTaskPayloadRequestParams, @id : RequestId, @jsonrpc : String = "2.0")
       @method = "tasks/result"
     end

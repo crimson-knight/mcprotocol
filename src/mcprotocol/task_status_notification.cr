@@ -20,6 +20,7 @@ module MCProtocol
     getter pollInterval : UInt64?
     getter statusMessage : String?
 
+    # Records a task state change.
     def initialize(@taskId : String, @status : TaskStatus, @createdAt : String, @lastUpdatedAt : String, @ttl : UInt64? = nil, @pollInterval : UInt64? = nil, @statusMessage : String? = nil, @meta : Hash(String, JSON::Any)? = nil)
       @ttl_present = true
     end
@@ -43,6 +44,7 @@ module MCProtocol
     getter method : String
     getter params : TaskStatusNotificationParams
 
+    # Notifies the peer of the new task state.
     def initialize(@params : TaskStatusNotificationParams, @jsonrpc : String = "2.0")
       @method = "notifications/tasks/status"
     end

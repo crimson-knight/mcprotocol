@@ -1,5 +1,5 @@
 module MCProtocol
-  # Common params carried by any notification.
+  # Holds the common parameters of a notification.
   #
   # Introduced as a named type in MCP protocol version 2025-11-25. In 2026-07-28
   # `_meta` is typed as `NotificationMetaObject`, which carries the
@@ -11,6 +11,7 @@ module MCProtocol
     @[JSON::Field(key: "_meta")]
     getter meta : NotificationMetaObject?
 
+    # Attaches optional metadata to a notification.
     def initialize(@meta : NotificationMetaObject? = nil)
     end
   end

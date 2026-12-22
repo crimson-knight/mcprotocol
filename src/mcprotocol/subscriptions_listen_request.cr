@@ -1,4 +1,5 @@
 module MCProtocol
+  # Selects the notifications the client wants to receive.
   class SubscriptionsListenRequestParams
     include JSON::Serializable
 
@@ -10,6 +11,7 @@ module MCProtocol
     # Introduced in 2026-07-28.
     getter notifications : SubscriptionFilter
 
+    # Specifies which notifications the client wants.
     def initialize(@notifications : SubscriptionFilter, @meta : RequestMetadata? = nil)
     end
   end
@@ -32,6 +34,7 @@ module MCProtocol
     getter method : String
     getter params : SubscriptionsListenRequestParams
 
+    # Opens a notification stream for the supplied filter.
     def initialize(@params : SubscriptionsListenRequestParams, @id : RequestId, @jsonrpc : String = "2.0")
       @method = "subscriptions/listen"
     end

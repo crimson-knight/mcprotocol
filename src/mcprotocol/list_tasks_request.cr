@@ -13,6 +13,7 @@ module MCProtocol
     getter method : String
     getter params : PaginatedRequestParams?
 
+    # Requests one page of tasks.
     def initialize(@params : PaginatedRequestParams?, @id : RequestId, @jsonrpc : String = "2.0")
       @method = "tasks/list"
     end

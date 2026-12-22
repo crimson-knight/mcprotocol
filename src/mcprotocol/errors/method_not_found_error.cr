@@ -12,6 +12,7 @@ module MCProtocol
       getter message : String
       getter data : JSON::Any?
 
+      # Builds the method not found error.
       def initialize(@message : String, @data : JSON::Any? = nil, @code : Int32 = CODE)
         after_initialize
       end

@@ -14,6 +14,7 @@ module MCProtocol
     # Introduced in 2025-11-25; removed in 2026-07-28.
     getter taskSupport : String?
 
+    # Declares whether the tool supports tasks.
     def initialize(@taskSupport : String? = nil)
     end
 

@@ -1,5 +1,5 @@
 module MCProtocol
-  # A long-running unit of work the server is executing on the client's behalf.
+  # Tracks a long-running operation on behalf of the client.
   #
   # Introduced in MCP protocol version 2025-11-25. Removed from the core protocol
   # in 2026-07-28, which moved tasks into the `io.modelcontextprotocol/tasks`
@@ -51,6 +51,7 @@ module MCProtocol
     # Introduced in 2025-11-25.
     getter statusMessage : String?
 
+    # Records the state and timing of a task.
     def initialize(@taskId : String, @status : TaskStatus, @createdAt : String, @lastUpdatedAt : String, @ttl : UInt64? = nil, @pollInterval : UInt64? = nil, @statusMessage : String? = nil)
       @ttl_present = true
     end

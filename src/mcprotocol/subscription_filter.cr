@@ -29,6 +29,7 @@ module MCProtocol
     # Introduced in 2026-07-28.
     getter resourceSubscriptions : Array(String)?
 
+    # Selects change events and resource URIs.
     def initialize(@toolsListChanged : Bool? = nil, @promptsListChanged : Bool? = nil, @resourcesListChanged : Bool? = nil, @resourceSubscriptions : Array(String)? = nil)
     end
   end

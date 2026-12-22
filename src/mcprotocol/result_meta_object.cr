@@ -1,5 +1,5 @@
 module MCProtocol
-  # The `_meta` envelope carried by 2026-07-28 results.
+  # Carries the `_meta` envelope carried by 2026-07-28 results.
   #
   # Introduced in MCP protocol version 2026-07-28. Unknown keys are preserved
   # verbatim through `JSON::Serializable::Unmapped`.
@@ -15,6 +15,7 @@ module MCProtocol
     @[JSON::Field(key: "io.modelcontextprotocol/serverInfo")]
     getter server_info : Implementation?
 
+    # Identifies the server that returned this result.
     def initialize(@server_info : Implementation? = nil)
     end
   end

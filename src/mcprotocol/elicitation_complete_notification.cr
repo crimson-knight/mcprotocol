@@ -1,4 +1,5 @@
 module MCProtocol
+  # Identifies the URL interaction that finished.
   class ElicitationCompleteNotificationParams
     include JSON::Serializable
 
@@ -8,6 +9,7 @@ module MCProtocol
     # The `ElicitRequestURLParams#elicitationId` that has now completed.
     getter elicitationId : String
 
+    # Identifies the completed URL interaction.
     def initialize(@elicitationId : String, @meta : Hash(String, JSON::Any)? = nil)
     end
   end
@@ -25,6 +27,7 @@ module MCProtocol
     getter method : String
     getter params : ElicitationCompleteNotificationParams
 
+    # Reports completion of the URL interaction.
     def initialize(@params : ElicitationCompleteNotificationParams, @jsonrpc : String = "2.0")
       @method = "notifications/elicitation/complete"
     end

@@ -13,6 +13,7 @@ module MCProtocol
     @[JSON::Field(converter: MCProtocol::URIConverter)]
     getter uri : URI
 
+    # Identifies a resource and optional request metadata.
     def initialize(@uri : URI, @meta : RequestMetadata? = nil)
     end
   end

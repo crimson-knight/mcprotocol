@@ -1,7 +1,7 @@
 require "./input_required_result"
 
 module MCProtocol
-  # The typed JSON-RPC success envelope for a `prompts/get` response.
+  # Wraps a successful `prompts/get` response.
   #
   # Introduced in MCP protocol version 2026-07-28, which names a concrete response
   # type per method so a stateless server knows exactly what to emit. Because this method can require more input, the result is either the
@@ -15,6 +15,7 @@ module MCProtocol
     getter jsonrpc : String
     getter result : InputRequiredResult | GetPromptResult
 
+    # Builds the response for the given request ID.
     def initialize(@id : RequestId, @result : InputRequiredResult | GetPromptResult, @jsonrpc : String = "2.0")
     end
   end

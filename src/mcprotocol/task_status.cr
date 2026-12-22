@@ -1,5 +1,5 @@
 module MCProtocol
-  # The lifecycle state of an augmented task.
+  # Identifies the lifecycle state of an augmented task.
   #
   # Introduced in MCP protocol version 2025-11-25. In 2026-07-28 tasks moved out
   # of the core protocol into the `io.modelcontextprotocol/tasks` extension; this

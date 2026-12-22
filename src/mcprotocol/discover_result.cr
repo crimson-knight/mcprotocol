@@ -1,5 +1,5 @@
 module MCProtocol
-  # The server's response to a `server/discover` request.
+  # Returns the result of a `server/discover` request.
   #
   # Introduced in MCP protocol version 2026-07-28. This is the stateless
   # replacement for `InitializeResult`: it advertises every protocol version the
@@ -37,6 +37,7 @@ module MCProtocol
     # response across authorization contexts. Required in 2026-07-28.
     getter cacheScope : String
 
+    # Advertises versions, capabilities, and cache hints.
     def initialize(@supportedVersions : Array(String), @capabilities : ServerCapabilities, @instructions : String? = nil, @ttlMs : UInt64? = 0_u64, @cacheScope : String = "public", @resultType : String = ResultType::COMPLETE, @meta : ResultMetaObject? = nil)
     end
 

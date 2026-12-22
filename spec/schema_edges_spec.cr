@@ -77,3 +77,52 @@ describe MCProtocol::NumberSchema do
     end
   end
 end
+
+describe MCProtocol::CompleteResultCompletion do
+  describe "#after_initialize" do
+    it "accepts a single suggestion" do
+      MCProtocol::CompleteResultCompletion.from_json(%({"values":["a"]})).values.should eq(["a"])
+    end
+
+    context "at the boundary" do
+      it "allows exactly 100 suggestions" do
+        values = Array.new(100, "x")
+        MCProtocol::CompleteResultCompletion.from_json(%({"values":#{values.to_json}})).values.should eq(values)
+      end
+    end
+
+    context "just past the boundary" do
+      it "refuses a 101st suggestion" do
+        values = Array.new(101, "x")
+        expect_raises(JSON::SerializableError, "expected at most 100 completion values") do
+          MCProtocol::CompleteResultCompletion.from_json(%({"values":#{values.to_json}}))
+        end
+      end
+    end
+  end
+end
+
+describe "Annotation priority" do
+  describe "#after_initialize" do
+    it "preserves a fractional priority" do
+      MCProtocol::AudioContentAnnotations.from_json(%({"priority":0.5})).priority.should eq(0.5)
+    end
+
+    context "at the boundary" do
+      it "accepts both endpoints" do
+        MCProtocol::AnnotatedAnnotations.from_json(%({"priority":0})).priority.should eq(0)
+        MCProtocol::ResourceAnnotations.from_json(%({"priority":1})).priority.should eq(1)
+      end
+    end
+
+    context "just past the boundary" do
+      it "rejects the adjacent floats outside the range" do
+        {0.0.prev_float, 1.0.next_float}.each do |priority|
+          expect_raises(JSON::SerializableError, "expected priority between 0 and 1") do
+            MCProtocol::ImageContentAnnotations.from_json(%({"priority":#{priority}}))
+          end
+        end
+      end
+    end
+  end
+end

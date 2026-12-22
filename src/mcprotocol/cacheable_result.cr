@@ -1,5 +1,5 @@
 module MCProtocol
-  # A result that carries a time-to-live hint for client-side caching.
+  # Carries a time-to-live hint for client-side caching.
   #
   # Introduced in MCP protocol version 2026-07-28, which **requires** `ttlMs` and
   # `cacheScope` on the results of `tools/list`, `prompts/list`, `resources/list`,
@@ -27,6 +27,7 @@ module MCProtocol
     # Introduced in 2026-07-28.
     getter cacheScope : String
 
+    # Sets the cache scope and lifetime in milliseconds.
     def initialize(@ttlMs : UInt64 = 0_u64, @cacheScope : String = "public", @resultType : String = ResultType::COMPLETE, @meta : ResultMetaObject? = nil)
     end
 

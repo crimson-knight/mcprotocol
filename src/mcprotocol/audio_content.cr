@@ -1,19 +1,22 @@
 module MCProtocol
+  # Specifies who should receive an audio clip and its priority.
   class AudioContentAnnotations
     include JSON::Serializable
+    include AnnotationPriority
     # Describes who the intended customer of this object or data is.
     getter lastModified : String?
     getter audience : Array(Role)?
     # Describes how important this data is for operating the server.
     getter priority : Float64?
 
+    # Records the intended audience and priority.
     def initialize(@audience : Array(Role)? = nil, @priority : Float64? = nil)
     end
   end
 
-  # Audio provided to or from an LLM.
+  # Carries audio sent to or returned by a model.
   #
-  # Present in the schema since 2025-03-26 but never modelled by this shard until
+  # Present in the schema since 2025-03-26 but never modeled by this shard until
   # now; required by the 2025-11-25 `SamplingMessageContentBlock` union.
   struct AudioContent
     include JSON::Serializable
@@ -29,6 +32,7 @@ module MCProtocol
     getter mimeType : String
     getter type : String
 
+    # Pairs encoded audio with its media type.
     def initialize(@data : String, @mimeType : String, @annotations : AudioContentAnnotations? = nil, @type : String = "audio", @meta : Hash(String, JSON::Any)? = nil)
     end
 

@@ -1,5 +1,5 @@
 module MCProtocol
-  # A request from the model to invoke a tool, carried inside a sampling message.
+  # Requests a tool invocation inside a sampling message.
   #
   # Introduced in MCP protocol version 2025-11-25 together with `tools` and
   # `toolChoice` on `CreateMessageRequestParams`, which let a server delegate an
@@ -27,6 +27,7 @@ module MCProtocol
 
     getter type : String
 
+    # Identifies a tool call and its arguments.
     def initialize(@id : String, @name : String, @input : Hash(String, JSON::Any), @type : String = "tool_use", @meta : Hash(String, JSON::Any)? = nil)
     end
 

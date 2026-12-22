@@ -1,8 +1,10 @@
 module MCProtocol
+  # Identifies the task to cancel.
   class CancelTaskRequestParams
     include JSON::Serializable
     getter taskId : String
 
+    # Names the task to cancel.
     def initialize(@taskId : String)
     end
   end
@@ -21,6 +23,7 @@ module MCProtocol
     getter method : String
     getter params : CancelTaskRequestParams
 
+    # Requests cancellation for the identified task.
     def initialize(@params : CancelTaskRequestParams, @id : RequestId, @jsonrpc : String = "2.0")
       @method = "tasks/cancel"
     end

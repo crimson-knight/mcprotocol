@@ -11,6 +11,7 @@ module MCProtocol
     # Introduced in 2025-11-25.
     getter mode : String?
 
+    # Specifies whether the model may use tools.
     def initialize(@mode : String? = nil)
     end
 

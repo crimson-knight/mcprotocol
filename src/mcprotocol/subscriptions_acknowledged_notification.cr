@@ -1,4 +1,5 @@
 module MCProtocol
+  # Lists the notifications enabled by the server.
   class SubscriptionsAcknowledgedNotificationParams
     include JSON::Serializable
 
@@ -11,6 +12,7 @@ module MCProtocol
     # Introduced in 2026-07-28.
     getter notifications : SubscriptionFilter
 
+    # Records the accepted notification filter.
     def initialize(@notifications : SubscriptionFilter, @meta : NotificationMetaObject? = nil)
     end
   end
@@ -27,6 +29,7 @@ module MCProtocol
     getter method : String
     getter params : SubscriptionsAcknowledgedNotificationParams
 
+    # Confirms the filter in effect on the stream.
     def initialize(@params : SubscriptionsAcknowledgedNotificationParams, @jsonrpc : String = "2.0")
       @method = "notifications/subscriptions/acknowledged"
     end

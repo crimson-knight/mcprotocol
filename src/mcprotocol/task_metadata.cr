@@ -12,6 +12,7 @@ module MCProtocol
     # Introduced in 2025-11-25.
     getter ttl : UInt64?
 
+    # Requests a retention time in milliseconds.
     def initialize(@ttl : UInt64? = nil)
     end
   end

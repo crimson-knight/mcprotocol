@@ -1,5 +1,5 @@
 module MCProtocol
-  # Returned by the server to say that more input is needed before the original
+  # Signals that more input is needed before the original
   # request can be completed.
   #
   # Introduced in MCP protocol version 2026-07-28 as the core of the Multi
@@ -27,6 +27,7 @@ module MCProtocol
     # Introduced in 2026-07-28.
     getter requestState : String?
 
+    # Returns input requests or opaque retry state.
     def initialize(@inputRequests : InputRequests? = nil, @requestState : String? = nil, @resultType : String = ResultType::INPUT_REQUIRED, @meta : ResultMetaObject? = nil)
     end
 

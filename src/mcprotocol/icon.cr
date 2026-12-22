@@ -31,6 +31,7 @@ module MCProtocol
     # Introduced in 2025-11-25.
     getter theme : String?
 
+    # Describes an icon and its presentation options.
     def initialize(@src : String, @mimeType : String? = nil, @sizes : Array(String)? = nil, @theme : String? = nil)
     end
 

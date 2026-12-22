@@ -1,8 +1,10 @@
 module MCProtocol
+  # Identifies the task to poll.
   class GetTaskRequestParams
     include JSON::Serializable
     getter taskId : String
 
+    # Identifies the task to poll.
     def initialize(@taskId : String)
     end
   end
@@ -21,6 +23,7 @@ module MCProtocol
     getter method : String
     getter params : GetTaskRequestParams
 
+    # Requests the current state of a task.
     def initialize(@params : GetTaskRequestParams, @id : RequestId, @jsonrpc : String = "2.0")
       @method = "tasks/get"
     end

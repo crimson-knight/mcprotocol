@@ -1,5 +1,5 @@
 module MCProtocol
-  # The params shape a client uses when retrying a request that previously
+  # Carries client input when retrying a request that previously
   # returned an `InputRequiredResult`.
   #
   # Introduced in MCP protocol version 2026-07-28. Concrete request params
@@ -21,6 +21,7 @@ module MCProtocol
     # Introduced in 2026-07-28.
     getter requestState : String?
 
+    # Carries the answers and state for a retry.
     def initialize(@meta : RequestMetadata? = nil, @inputResponses : InputResponses? = nil, @requestState : String? = nil)
     end
   end

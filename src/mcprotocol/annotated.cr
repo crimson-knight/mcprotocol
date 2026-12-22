@@ -1,6 +1,19 @@
 module MCProtocol
+  # Enforces the shared MCP priority range across annotation types.
+  module AnnotationPriority
+    # Rejects values outside the closed interval from zero to one.
+    def after_initialize : Nil
+      if priority = @priority
+        unless 0.0 <= priority <= 1.0
+          raise JSON::SerializableError.new("expected priority between 0 and 1", self.class.to_s, "priority", 0, 0, nil)
+        end
+      end
+    end
+  end
+
   class AnnotatedAnnotations
     include JSON::Serializable
+    include AnnotationPriority
     # Describes who the intended customer of this object or data is.
     #
     # It can include multiple entries to indicate content useful for multiple audiences (e.g., `["user", "assistant"]`).

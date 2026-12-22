@@ -1,5 +1,5 @@
 module MCProtocol
-  # A request asking the server to advertise its supported protocol versions,
+  # Asks the server to advertise its supported protocol versions,
   # capabilities and identity.
   #
   # Introduced in MCP protocol version 2026-07-28. Servers **MUST** implement
@@ -16,6 +16,7 @@ module MCProtocol
     getter method : String
     getter params : RequestParams
 
+    # Requests server capabilities for this client.
     def initialize(@params : RequestParams, @id : RequestId, @jsonrpc : String = "2.0")
       @method = "server/discover"
     end

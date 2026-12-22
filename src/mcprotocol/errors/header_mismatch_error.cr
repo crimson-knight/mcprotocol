@@ -18,6 +18,7 @@ module MCProtocol
       @[JSON::Field(converter: MCProtocol::RPCVersionConverter)]
       getter jsonrpc : String
 
+      # Builds the header mismatch error.
       def initialize(@error : Error, @id : RequestId? = nil, @jsonrpc : String = "2.0")
         after_initialize
       end

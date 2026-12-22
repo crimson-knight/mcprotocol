@@ -1,5 +1,5 @@
 module MCProtocol
-  # The typed JSON-RPC success envelope for a `prompts/list` response.
+  # Wraps a successful `prompts/list` response.
   #
   # Introduced in MCP protocol version 2026-07-28, which names a concrete response
   # type per method so a stateless server knows exactly what to emit.
@@ -12,6 +12,7 @@ module MCProtocol
     getter jsonrpc : String
     getter result : ListPromptsResult
 
+    # Builds the response for the given request ID.
     def initialize(@id : RequestId, @result : ListPromptsResult, @jsonrpc : String = "2.0")
     end
   end

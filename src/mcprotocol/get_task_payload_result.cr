@@ -11,6 +11,7 @@ module MCProtocol
     @[JSON::Field(key: "_meta")]
     getter meta : MetaObject?
 
+    # Attaches optional metadata to the original result.
     def initialize(@meta : MetaObject? = nil)
     end
   end

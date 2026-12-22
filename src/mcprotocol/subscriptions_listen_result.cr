@@ -13,6 +13,7 @@ module MCProtocol
     # Always `"complete"`. Required in 2026-07-28.
     getter resultType : String
 
+    # Returns metadata for the new subscription.
     def initialize(@meta : SubscriptionsListenResultMetaObject, @resultType : String = ResultType::COMPLETE)
     end
   end

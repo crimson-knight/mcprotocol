@@ -1,5 +1,5 @@
 module MCProtocol
-  # Params for URL-mode elicitation: the server hands the client a URL to open so
+  # Supplies a URL to open so
   # the user can complete an interaction out of band (an OAuth consent screen, a
   # payment flow, a web form).
   #
@@ -35,6 +35,7 @@ module MCProtocol
     # Introduced in 2025-11-25; removed from core in 2026-07-28.
     getter task : TaskMetadata?
 
+    # Pairs the prompt with a URL and optional correlation ID.
     def initialize(@message : String, @url : String, @elicitationId : String? = nil, @mode : String = "url", @task : TaskMetadata? = nil, @meta : Hash(String, JSON::Any)? = nil)
     end
 

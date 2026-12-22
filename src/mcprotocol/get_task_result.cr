@@ -1,5 +1,5 @@
 module MCProtocol
-  # The current state of a task, returned by `tasks/get`.
+  # Reports the current state of a task through `tasks/get`.
   #
   # Introduced in MCP protocol version 2025-11-25. The schema defines this as
   # `Result & Task`, so the task fields are inlined here rather than nested.
@@ -20,6 +20,7 @@ module MCProtocol
     getter pollInterval : UInt64?
     getter statusMessage : String?
 
+    # Records the state returned by polling.
     def initialize(@taskId : String, @status : TaskStatus, @createdAt : String, @lastUpdatedAt : String, @ttl : UInt64? = nil, @pollInterval : UInt64? = nil, @statusMessage : String? = nil, @meta : MetaObject? = nil)
       @ttl_present = true
     end

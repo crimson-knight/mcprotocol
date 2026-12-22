@@ -11,6 +11,7 @@ module MCProtocol
     # Introduced in 2025-11-25.
     getter taskId : String
 
+    # Links a request to its parent task.
     def initialize(@taskId : String)
     end
   end

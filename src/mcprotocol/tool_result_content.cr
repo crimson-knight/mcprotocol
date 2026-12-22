@@ -1,5 +1,5 @@
 module MCProtocol
-  # The outcome of a tool call, returned to the model inside a sampling message.
+  # Returns the outcome of a tool call to the model.
   #
   # Introduced in MCP protocol version 2025-11-25.
   class ToolResultContent
@@ -34,6 +34,7 @@ module MCProtocol
 
     getter type : String
 
+    # Links output to a sampling tool call.
     def initialize(@toolUseId : String, @content : Array(ContentBlock), @isError : Bool? = nil, @structuredContent : JSON::Any? = nil, @type : String = "tool_result", @meta : Hash(String, JSON::Any)? = nil)
     end
 

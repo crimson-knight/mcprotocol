@@ -1,5 +1,5 @@
 module MCProtocol
-  # The `_meta` envelope carried by every 2026-07-28 request.
+  # Carries the `_meta` envelope carried by every 2026-07-28 request.
   #
   # Introduced in MCP protocol version 2026-07-28, which removed the
   # `initialize` / `notifications/initialized` handshake and made every request
@@ -47,6 +47,7 @@ module MCProtocol
     # Opt-in token for `notifications/progress` relating to this request.
     getter progressToken : ProgressToken?
 
+    # Declares the version and capabilities for one request.
     def initialize(@protocol_version : String, @client_capabilities : ClientCapabilities, @client_info : Implementation? = nil, @log_level : LoggingLevel? = nil, @progressToken : ProgressToken? = nil)
     end
   end

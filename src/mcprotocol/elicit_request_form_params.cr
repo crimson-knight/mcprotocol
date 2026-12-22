@@ -1,12 +1,12 @@
 require "./elicit_request"
 
 module MCProtocol
-  # Params for form-mode elicitation: the server asks the client to collect
+  # Asks the client to collect
   # structured data from the user against a restricted JSON Schema.
   #
   # Introduced in MCP protocol version 2025-11-25, when elicitation gained an
   # explicit `mode` discriminator so URL-mode could be added alongside it. This is
-  # the same shape the shard already modelled as `ElicitRequestParams`, plus
+  # the same shape the shard already modeled as `ElicitRequestParams`, plus
   # `mode` and the task opt-in.
   class ElicitRequestFormParams
     include JSON::Serializable
@@ -31,6 +31,7 @@ module MCProtocol
     # Introduced in 2025-11-25; removed from core in 2026-07-28.
     getter task : TaskMetadata?
 
+    # Pairs the prompt with a form schema.
     def initialize(@message : String, @requested_schema : ElicitRequestSchema, @mode : String = "form", @task : TaskMetadata? = nil, @meta : Hash(String, JSON::Any)? = nil)
     end
 
