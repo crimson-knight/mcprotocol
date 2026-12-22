@@ -23,17 +23,22 @@ module MCProtocol
     # Introduced in 2025-11-25.
     getter isError : Bool?
 
+    @[JSON::Field(ignore: true)]
+    @structuredContent_present : Bool = false
+
     # Structured output conforming to the tool's `outputSchema`, if it defines one.
     #
     # Introduced in 2025-11-25.
-    getter structuredContent : Hash(String, JSON::Any)?
+    @[JSON::Field(presence: true, emit_null: true, ignore_serialize: !@structuredContent_present && @structuredContent.nil?)]
+    getter structuredContent : JSON::Any?
 
-    getter type : String = "tool_result"
+    getter type : String
 
-    def initialize(@toolUseId : String, @content : Array(ContentBlock), @isError : Bool? = nil, @structuredContent : Hash(String, JSON::Any)? = nil, @type : String = "tool_result", @meta : Hash(String, JSON::Any)? = nil)
+    def initialize(@toolUseId : String, @content : Array(ContentBlock), @isError : Bool? = nil, @structuredContent : JSON::Any? = nil, @type : String = "tool_result", @meta : Hash(String, JSON::Any)? = nil)
     end
 
-    def after_initialize
+    # :nodoc:
+    def after_initialize : Nil
       unless @type == "tool_result"
         raise JSON::SerializableError.new("expected type \"tool_result\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)
       end

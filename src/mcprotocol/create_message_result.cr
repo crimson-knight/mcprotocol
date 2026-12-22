@@ -6,14 +6,14 @@ module MCProtocol
     include JSON::Serializable
     # This result property is reserved by the protocol to allow clients and servers to attach additional metadata to their responses.
     getter _meta : JSON::Any?
-    getter content : SamplingMessageContentBlock
+    getter content : SamplingMessageContentBlock | Array(SamplingMessageContentBlock)
     # The name of the model that generated the message.
     getter model : String
     getter role : Role
     # The reason why sampling stopped, if known.
     getter stopReason : String?
 
-    def initialize(@content : SamplingMessageContentBlock, @model : String, @role : Role, @_meta : JSON::Any? = nil, @stopReason : String? = nil)
+    def initialize(@content : SamplingMessageContentBlock | Array(SamplingMessageContentBlock), @model : String, @role : Role, @_meta : JSON::Any? = nil, @stopReason : String? = nil)
     end
   end
 end

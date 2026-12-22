@@ -31,7 +31,8 @@ module MCProtocol
     end
 
     # Guards union dispatch against results whose fields are all optional.
-    def after_initialize
+    # :nodoc:
+    def after_initialize : Nil
       unless @resultType == ResultType::INPUT_REQUIRED
         raise JSON::SerializableError.new("expected resultType \"input_required\", got #{@resultType.inspect}", self.class.to_s, nil, 0, 0, nil)
       end

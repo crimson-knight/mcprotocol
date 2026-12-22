@@ -19,7 +19,8 @@ module MCProtocol
 
     # Guards union dispatch: without this, a `server/discover` payload could be
     # decoded as a different all-optional request type.
-    def after_initialize
+    # :nodoc:
+    def after_initialize : Nil
       unless @method == "server/discover"
         raise JSON::SerializableError.new("expected method \"server/discover\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
       end

@@ -4,6 +4,7 @@ module MCProtocol
     # Describes who the intended customer of this object or data is.
     #
     # It can include multiple entries to indicate content useful for multiple audiences (e.g., `["user", "assistant"]`).
+    getter lastModified : String?
     getter audience : Array(Role)?
     # Describes how important this data is for operating the server.
     #
@@ -29,9 +30,16 @@ module MCProtocol
 
     getter annotations : EmbeddedResourceAnnotations?
     getter resource : TextResourceContents | BlobResourceContents
-    getter type : String = "resource"
+    getter type : String
 
     def initialize(@resource : TextResourceContents | BlobResourceContents, @annotations : EmbeddedResourceAnnotations? = nil, @type : String = "resource", @meta : Hash(String, JSON::Any)? = nil)
+    end
+
+    # Rejects a structurally similar content block with the wrong discriminator.
+    def after_initialize : Nil
+      unless @type == "resource"
+        raise JSON::SerializableError.new("expected type \"resource\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

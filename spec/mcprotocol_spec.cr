@@ -27,7 +27,9 @@ describe MCProtocol do
       elicit_request = MCProtocol::ElicitRequest.new(params)
 
       elicit_request.method.should eq("elicitation/create")
-      elicit_request.params.requested_schema.properties.size.should eq(4)
+      form = elicit_request.params
+      fail "expected legacy form" unless form.is_a?(MCProtocol::ElicitRequestParams)
+      form.requested_schema.properties.size.should eq(4)
 
       # 3. ✅ Enhanced Content System
       text_content = MCProtocol::TextContent.new("Configuration file updated:")

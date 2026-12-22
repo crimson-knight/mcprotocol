@@ -33,7 +33,8 @@ module MCProtocol
     def initialize(@params : SubscriptionsListenRequestParams, @id : RequestId? = nil, @jsonrpc : String = "2.0")
     end
 
-    def after_initialize
+    # :nodoc:
+    def after_initialize : Nil
       unless @method == "subscriptions/listen"
         raise JSON::SerializableError.new("expected method \"subscriptions/listen\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
       end

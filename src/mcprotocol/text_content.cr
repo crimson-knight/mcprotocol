@@ -4,6 +4,7 @@ module MCProtocol
     # Describes who the intended customer of this object or data is.
     #
     # It can include multiple entries to indicate content useful for multiple audiences (e.g., `["user", "assistant"]`).
+    getter lastModified : String?
     getter audience : Array(Role)?
     # Describes how important this data is for operating the server.
     #
@@ -27,9 +28,16 @@ module MCProtocol
     getter annotations : TextContentAnnotations?
     # The text content of the message.
     getter text : String
-    getter type : String = "text"
+    getter type : String
 
     def initialize(@text : String, @annotations : TextContentAnnotations? = nil, @type : String = "text", @meta : Hash(String, JSON::Any)? = nil)
+    end
+
+    # Rejects a structurally similar content block with the wrong discriminator.
+    def after_initialize : Nil
+      unless @type == "text"
+        raise JSON::SerializableError.new("expected type \"text\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

@@ -25,12 +25,13 @@ module MCProtocol
     # Introduced in 2025-11-25.
     getter input : Hash(String, JSON::Any)
 
-    getter type : String = "tool_use"
+    getter type : String
 
     def initialize(@id : String, @name : String, @input : Hash(String, JSON::Any), @type : String = "tool_use", @meta : Hash(String, JSON::Any)? = nil)
     end
 
-    def after_initialize
+    # :nodoc:
+    def after_initialize : Nil
       unless @type == "tool_use"
         raise JSON::SerializableError.new("expected type \"tool_use\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)
       end

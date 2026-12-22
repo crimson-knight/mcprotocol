@@ -16,7 +16,7 @@ module MCProtocol
     # Always `"url"`. Required — this is what distinguishes URL mode from form mode.
     #
     # Introduced in 2025-11-25.
-    getter mode : String = "url"
+    getter mode : String
 
     # The URL the client should open.
     #
@@ -38,7 +38,8 @@ module MCProtocol
     def initialize(@message : String, @url : String, @elicitationId : String? = nil, @mode : String = "url", @task : TaskMetadata? = nil, @meta : Hash(String, JSON::Any)? = nil)
     end
 
-    def after_initialize
+    # :nodoc:
+    def after_initialize : Nil
       unless @mode == "url"
         raise JSON::SerializableError.new("expected mode \"url\", got #{@mode.inspect}", self.class.to_s, nil, 0, 0, nil)
       end

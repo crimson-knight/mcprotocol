@@ -1,10 +1,14 @@
 require "json"
 require "./primitive_schema_definition"
+require "./elicit_request_form_params"
+require "./elicit_request_url_params"
 
 module MCProtocol
   # Parameters for an elicitation request
   class ElicitRequestParams
     include JSON::Serializable
+
+    include JSON::Serializable::Unmapped
 
     # The message to present to the user
     @[JSON::Field(key: "message")]
@@ -38,6 +42,38 @@ module MCProtocol
     end
   end
 
+  # Describes the parameters accepted across all three elicitation revisions.
+  alias ElicitParams = ElicitRequestURLParams | ElicitRequestFormParams | ElicitRequestParams
+
+  # Selects the parameter type before deserializing so the legacy form cannot
+  # absorb an invalid mode as an unknown field.
+  struct ElicitParamsConverter
+    include JSON::Serializable
+
+    @[JSON::Field(presence: true)]
+    getter mode : String?
+    @[JSON::Field(ignore: true)]
+    getter? mode_present : Bool = false
+
+    # :nodoc:
+    def self.from_json(parser : JSON::PullParser) : ElicitParams
+      raw = parser.read_raw
+      tag = from_json(raw)
+      return ElicitRequestParams.from_json(raw) unless tag.mode_present?
+      case tag.mode
+      when "url"  then ElicitRequestURLParams.from_json(raw)
+      when "form" then ElicitRequestFormParams.from_json(raw)
+      else
+        raise JSON::SerializableError.new("expected mode \"url\" or \"form\", got #{tag.mode.inspect}", self.to_s, "mode", 0, 0, nil)
+      end
+    end
+
+    # :nodoc:
+    def self.to_json(value : ElicitParams, builder : JSON::Builder) : Nil
+      value.to_json(builder)
+    end
+  end
+
   # A request from the server to elicit additional information from the user via the client.
   class ElicitRequest
     include JSON::Serializable
@@ -46,22 +82,23 @@ module MCProtocol
     # models these on the message type itself rather than only on a wrapper.
     # Settable so a client can assign an id before sending.
     property id : RequestId? = nil
-    property jsonrpc : String = "2.0"
+    property jsonrpc : String?
 
     # The method name for elicitation requests
     @[JSON::Field(key: "method")]
     getter method : String = "elicitation/create"
 
     # The elicitation parameters
-    @[JSON::Field(key: "params")]
-    getter params : ElicitRequestParams
+    @[JSON::Field(key: "params", converter: MCProtocol::ElicitParamsConverter)]
+    getter params : ElicitParams
 
-    def initialize(@params : ElicitRequestParams)
+    def initialize(@params : ElicitParams)
     end
 
     # Guards union dispatch inside the `InputRequest` union, whose sibling
     # `ListRootsRequest` has no required fields and would otherwise match this.
-    def after_initialize
+    # :nodoc:
+    def after_initialize : Nil
       unless @method == "elicitation/create"
         raise JSON::SerializableError.new("expected method \"elicitation/create\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
       end

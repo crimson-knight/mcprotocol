@@ -12,7 +12,7 @@ module MCProtocol
     # models these on the message type itself rather than only on a wrapper.
     # Settable so a client can assign an id before sending.
     property id : RequestId? = nil
-    property jsonrpc : String = "2.0"
+    property jsonrpc : String?
     getter method : String = "roots/list"
     getter params : JSON::Any?
 
@@ -21,7 +21,8 @@ module MCProtocol
 
     # Guards union dispatch: `ListRootsRequest` has no required fields, so without
     # this it would match any object inside the `InputRequest` union.
-    def after_initialize
+    # :nodoc:
+    def after_initialize : Nil
       unless @method == "roots/list"
         raise JSON::SerializableError.new("expected method \"roots/list\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
       end

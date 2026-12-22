@@ -15,9 +15,11 @@ describe "Elicitation System" do
 
       request.method.should eq("elicitation/create")
       request.params.message.should eq("Please fill out this form")
-      request.params.requested_schema.type.should eq("object")
-      request.params.requested_schema.properties.should eq(properties)
-      request.params.requested_schema.required.should eq(["name"])
+      form = request.params
+      fail "expected legacy form" unless form.is_a?(MCProtocol::ElicitRequestParams)
+      form.requested_schema.type.should eq("object")
+      form.requested_schema.properties.should eq(properties)
+      form.requested_schema.required.should eq(["name"])
     end
 
     it "serializes to correct JSON structure" do
@@ -57,8 +59,10 @@ describe "Elicitation System" do
       request = MCProtocol::ElicitRequest.from_json(json)
       request.method.should eq("elicitation/create")
       request.params.message.should eq("Please provide information")
-      request.params.requested_schema.type.should eq("object")
-      request.params.requested_schema.required.should eq(["name"])
+      form = request.params
+      fail "expected legacy form" unless form.is_a?(MCProtocol::ElicitRequestParams)
+      form.requested_schema.type.should eq("object")
+      form.requested_schema.required.should eq(["name"])
     end
   end
 

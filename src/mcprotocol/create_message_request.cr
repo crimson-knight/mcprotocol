@@ -48,7 +48,7 @@ module MCProtocol
     # models these on the message type itself rather than only on a wrapper.
     # Settable so a client can assign an id before sending.
     property id : RequestId? = nil
-    property jsonrpc : String = "2.0"
+    property jsonrpc : String?
     getter method : String = "sampling/createMessage"
     getter params : CreateMessageRequestParams
 
@@ -57,7 +57,8 @@ module MCProtocol
 
     # Guards union dispatch inside the `InputRequest` union, whose sibling
     # `ListRootsRequest` has no required fields and would otherwise match this.
-    def after_initialize
+    # :nodoc:
+    def after_initialize : Nil
       unless @method == "sampling/createMessage"
         raise JSON::SerializableError.new("expected method \"sampling/createMessage\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
       end
