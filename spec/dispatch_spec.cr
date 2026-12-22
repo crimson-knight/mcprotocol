@@ -147,6 +147,18 @@ describe MCProtocol do
         error.message.should eq("Method server/discover is unavailable in protocol version 2025-06-18")
       end
 
+      it "checks the revision and method even with explicit hints" do
+        expect_raises(MCProtocol::ParseError, "Method mismatch: expected tools/list, got ping") do
+          MCProtocol.parse_message(%({"method":"ping"}), method: "tools/list")
+        end
+        expect_raises(MCProtocol::ParseError, "Wrong message type for tools/list") do
+          MCProtocol.parse_message(%({"method":"tools/list"}), as: MCProtocol::PingRequest)
+        end
+        expect_raises(MCProtocol::UnsupportedProtocolVersionError, "Method ping is unavailable in protocol version 2026-07-28") do
+          MCProtocol.parse_message("{}", as: MCProtocol::PingRequest)
+        end
+      end
+
       it "refuses missing, malformed and unknown methods" do
         expect_raises(MCProtocol::ParseError, "Method cannot be nil") { MCProtocol.parse_message("{}") }
         expect_raises(MCProtocol::ParseError, "Unknown method: mystery") { MCProtocol.parse_message(%({"method":"mystery"})) }
