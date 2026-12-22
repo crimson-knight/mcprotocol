@@ -31,21 +31,18 @@ module MCProtocol
 
     # How long (ms) the client MAY cache this discovery response. Required in
     # 2026-07-28. `0` means treat as immediately stale.
-    getter ttlMs : UInt64?
+    getter ttlMs : UInt64
 
     # `"public"` or `"private"`; whether shared intermediaries may cache this
     # response across authorization contexts. Required in 2026-07-28.
     getter cacheScope : String
 
     # Advertises versions, capabilities, and cache hints.
-    def initialize(@supportedVersions : Array(String), @capabilities : ServerCapabilities, @instructions : String? = nil, @ttlMs : UInt64? = 0_u64, @cacheScope : String = "public", @resultType : String = ResultType::COMPLETE, @meta : ResultMetaObject? = nil)
+    def initialize(@supportedVersions : Array(String), @capabilities : ServerCapabilities, @instructions : String? = nil, @ttlMs : UInt64 = 0_u64, @cacheScope : String = "public", @resultType : String = ResultType::COMPLETE, @meta : ResultMetaObject? = nil)
     end
 
     # Checks the allowed cacheScope values on the wire.
     def after_initialize : Nil
-      if @ttlMs.nil?
-        raise JSON::SerializableError.new("Missing JSON attribute: ttlMs", self.class.to_s, "ttlMs", 0, 0, nil)
-      end
       if @cacheScope != "private" && @cacheScope != "public"
         raise JSON::SerializableError.new("invalid cacheScope: #{@cacheScope.inspect}", self.class.to_s, "cacheScope", 0, 0, nil)
       end

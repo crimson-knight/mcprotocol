@@ -125,6 +125,9 @@ module MCProtocol
     "resources/unsubscribe" => {
       UnsubscribeRequest, Nil, UnsubscribeRequestParams,
     },
+    "roots/list" => {
+      ListRootsRequest, ListRootsResult, JSON::Any?,
+    },
     "prompts/list" => {
       ListPromptsRequest, ListPromptsResult, ListPromptsRequestParams,
     },

@@ -88,6 +88,9 @@ describe MCProtocol do
 
   describe ".parse_message" do
     it "dispatches every registered method and emits no notification ids" do
+      expected_methods = MCProtocol::METHODS_BY_PROTOCOL_VERSION.values.reduce { |acc, set| acc | set }
+      MCProtocol::METHOD_TYPES.keys.to_set.should eq(expected_methods)
+
       uri = %({"uri":"file:///a"})
       task = %({"taskId":"t"})
       params = {
@@ -129,6 +132,11 @@ describe MCProtocol do
     end
 
     context "at the boundary" do
+      it "dispatches roots/list without an explicit hint" do
+        parsed = MCProtocol.parse_message(%({"jsonrpc":"2.0","id":1,"method":"roots/list"}))
+        parsed.should be_a(MCProtocol::ListRootsRequest)
+      end
+
       it "allows an explicit method for legacy requests" do
         MCProtocol.parse_message("{}", as: MCProtocol::ListToolsRequest).should be_a(MCProtocol::ListToolsRequest)
         MCProtocol.parse_message("{}", "tools/list", protocol_version: "2025-03-26").should be_a(MCProtocol::ListToolsRequest)

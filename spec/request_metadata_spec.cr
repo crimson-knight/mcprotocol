@@ -20,7 +20,7 @@ private def check_metadata(type : T.class, fields : String) forall T
       context "just past the boundary" do
         it "refuses a partial 2026 envelope" do
           json = "{" + [fields, %("_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"})].reject(&.empty?).join(",") + "}"
-          error = expect_raises(JSON::SerializableError) { type.from_json(json) }
+          error = expect_raises(JSON::SerializableError, /Couldn't parse .*RequestMetaObject/) { type.from_json(json) }
           error.attribute.should eq("_meta")
         end
       end

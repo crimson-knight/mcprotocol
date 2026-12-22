@@ -21,7 +21,7 @@ private def check_unsigned(type : T.class, field : String, fields : String) fora
         {"-1", "18446744073709551616", "0.5", %("1")}.each do |duration|
           it "rejects #{field} = #{duration}" do
             json = "{" + [%("#{field}":#{duration}), fields].reject(&.empty?).join(",") + "}"
-            message = (type == MCProtocol::CacheableResult || type == MCProtocol::CreateMessageRequestParams) ? "Can't read UInt64" : "Couldn't parse (UInt64 | Nil) from #{duration}"
+            message = (type == MCProtocol::CacheableResult || type == MCProtocol::DiscoverResult || type == MCProtocol::CreateMessageRequestParams) ? "Can't read UInt64" : "Couldn't parse (UInt64 | Nil) from #{duration}"
             error = expect_raises(JSON::SerializableError, message) { type.from_json(json) }
             error.attribute.should eq(field)
           end

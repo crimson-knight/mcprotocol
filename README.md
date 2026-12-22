@@ -96,12 +96,12 @@ The [basic server](examples/basic_server.cr), [echo server](examples/echo_server
 
 ## Development
 
-The suite contains 789 examples. The pinned [2025-11-25 schema](mcp_protocol_versions/2025_11_25/2025_11_25_schema.json) and [2026-07-28 schema](mcp_protocol_versions/2026_07_28/2026_07_28_schema.json) are available offline.
+The suite contains 793 examples. The pinned [2025-11-25 schema](mcp_protocol_versions/2025_11_25/2025_11_25_schema.json) and [2026-07-28 schema](mcp_protocol_versions/2026_07_28/2026_07_28_schema.json) are available offline.
 
 ```sh
 shasum -a 256 -c mcp_protocol_versions/SHA256SUMS
 shards-alpha install --frozen --skip-postinstall --skip-executables
-crystal-alpha tool format --check src spec examples
+crystal-alpha tool format --check src spec examples scripts
 amber-lsp check --all --format text
 amber-lsp check --since origin/main --format text
 crystal-alpha build --no-codegen --warnings all --error-on-warnings src/mcprotocol.cr

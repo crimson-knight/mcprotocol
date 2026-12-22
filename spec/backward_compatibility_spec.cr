@@ -23,7 +23,7 @@ describe "Backward Compatibility Tests - MCP Protocol Versions" do
       MCProtocol::KNOWN_PROTOCOL_VERSIONS.should contain("2025-03-26")
       MCProtocol::SUPPORTED_PROTOCOL_VERSIONS.should_not contain("2025-03-26")
 
-      expect_raises(MCProtocol::UnsupportedProtocolVersionError) do
+      expect_raises(MCProtocol::UnsupportedProtocolVersionError, /Unsupported protocol version: 2025-03-26/) do
         MCProtocol.negotiate_protocol_version("2025-03-26")
       end
     end

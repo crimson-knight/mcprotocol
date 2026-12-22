@@ -389,7 +389,7 @@ describe "MCP 2025-11-25 and 2026-07-28 support" do
       form.message.should eq("Name?")
 
       # The mode guard keeps the two apart.
-      expect_raises(JSON::SerializableError) do
+      expect_raises(JSON::SerializableError, /expected mode "url", got "form"/) do
         MCProtocol::ElicitRequestURLParams.from_json(%({"mode":"form","message":"x","url":"y"}))
       end
     end

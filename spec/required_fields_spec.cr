@@ -23,6 +23,17 @@ private def check_fields(type : T.class, json : String, required : Array(String)
               type.from_json(fields.to_json)
             end
           end
+
+          if JSON.parse(json).as_h[key]?.try(&.as_a?)
+            it "rejects null for required array #{key}" do
+              fields = JSON.parse(json).as_h
+              fields[key] = JSON::Any.new(nil)
+              error = expect_raises(JSON::SerializableError, "Expected BeginArray but was Null") do
+                type.from_json(fields.to_json)
+              end
+              error.attribute.should eq(key)
+            end
+          end
         end
         optional.each do |key|
           it "rejects only #{key} mistyped" do

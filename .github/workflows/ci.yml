@@ -58,7 +58,7 @@ jobs:
         run: shards install --frozen --skip-postinstall --skip-executables
 
       - name: Check formatting
-        run: crystal tool format --check src spec examples
+        run: crystal tool format --check src spec examples scripts
 
       - name: Build pinned amber-lsp
         working-directory: .amber_cli_for_lint
