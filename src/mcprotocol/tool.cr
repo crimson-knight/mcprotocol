@@ -2,6 +2,7 @@ module MCProtocol
   # A JSON Schema object defining the expected parameters for the tool.
   class ToolInputSchema
     include JSON::Serializable
+    include JSON::Serializable::Unmapped
     getter properties : JSON::Any?
     getter required : Array(String)?
     getter type : String = "object"
@@ -18,6 +19,8 @@ module MCProtocol
     #
     # Introduced in MCP protocol version 2025-11-25; removed from `Tool` in
     # 2026-07-28 when tasks moved into the `io.modelcontextprotocol/tasks` extension.
+    property annotations : ToolAnnotations? = nil
+
     property execution : ToolExecution? = nil
 
     # Optional set of sized icons the client can display in a user interface.

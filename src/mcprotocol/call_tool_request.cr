@@ -5,7 +5,6 @@ module MCProtocol
     @[JSON::Field(key: "_meta")]
     property meta : RequestMetadata? = nil
 
-
     # Present when the client is asking for this request to run as a task.
     #
     # Introduced in MCP protocol version 2025-11-25; removed from core in 2026-07-28.

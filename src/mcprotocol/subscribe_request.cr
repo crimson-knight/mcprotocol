@@ -1,6 +1,9 @@
 module MCProtocol
   class SubscribeRequestParams
     include JSON::Serializable
+
+    @[JSON::Field(key: "_meta")]
+    property meta : LegacyRequestMetaObject? = nil
     # The URI of the resource to subscribe to. The URI can use any protocol; it is up to the server how to interpret it.
     @[JSON::Field(converter: MCProtocol::URIConverter)]
     getter uri : URI

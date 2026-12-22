@@ -15,12 +15,20 @@ module MCProtocol
   class GetTaskPayloadRequest
     include JSON::Serializable
 
-    getter id : RequestId?
-    getter jsonrpc : String = "2.0"
-    getter method : String = "tasks/result"
+    getter id : RequestId
+    getter jsonrpc : String
+    getter method : String
     getter params : GetTaskPayloadRequestParams
 
-    def initialize(@params : GetTaskPayloadRequestParams, @id : RequestId? = nil, @jsonrpc : String = "2.0")
+    def initialize(@params : GetTaskPayloadRequestParams, @id : RequestId, @jsonrpc : String = "2.0")
+      @method = "tasks/result"
+    end
+
+    # Checks the method discriminator before accepting the message.
+    def after_initialize : Nil
+      unless @method == "tasks/result"
+        raise JSON::SerializableError.new("expected method \"tasks/result\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

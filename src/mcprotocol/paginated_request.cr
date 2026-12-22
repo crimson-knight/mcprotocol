@@ -15,6 +15,8 @@ module MCProtocol
 
   class PaginatedRequest
     include JSON::Serializable
+    property id : RequestId? = nil
+    property jsonrpc : String = "2.0"
     getter method : String
     getter params : PaginatedRequestParams?
 

@@ -3,6 +3,11 @@ require "./spec_helper"
 private def check_duration(type : T.class, field : String, fields : String) forall T
   describe type do
     describe ".from_json" do
+      it "preserves one millisecond in #{field}" do
+        json = "{" + [%("#{field}":1), fields].reject(&.empty?).join(",") + "}"
+        JSON.parse(type.from_json(json).to_json).should eq(JSON.parse(json))
+      end
+
       context "at the boundary" do
         {0_u64, UInt64::MAX}.each do |duration|
           it "round-trips #{field} = #{duration}" do
@@ -47,7 +52,17 @@ check_duration(MCProtocol::TaskStatusNotificationParams, "pollInterval", %(#{tas
 
 describe "Task capabilities" do
   describe ".from_json" do
+    it "distinguishes absent task support from an empty declaration" do
+      MCProtocol::ClientCapabilities.from_json("{}").tasks.should be_nil
+      MCProtocol::ServerCapabilities.from_json(%({"tasks":{}})).tasks.should_not be_nil
+    end
+
     context "at the boundary" do
+      it "preserves task marker options" do
+        json = %({"tasks":{"list":{"vendor":true}}})
+        JSON.parse(MCProtocol::ClientCapabilities.from_json(json).to_json).should eq(JSON.parse(json))
+      end
+
       it "round-trips client task operations" do
         marker = MCProtocol::TaskCapability.new
         requests = MCProtocol::ClientTaskRequests.new(MCProtocol::SamplingTaskRequests.new(marker), MCProtocol::ElicitationTaskRequests.new(marker))

@@ -4,8 +4,8 @@ module MCProtocol
 
     @[JSON::Field(key: "_meta")]
     property meta : NotificationMetaObject? = nil
-    # The progress thus far. This should increase every time progress is made, even if the total is unknown.
     property message : String? = nil
+    # The progress thus far. This should increase every time progress is made, even if the total is unknown.
     getter progress : Float64
     # The progress token which was given in the initial request, used to associate this notification with the request that is proceeding.
     getter progressToken : ProgressToken

@@ -97,7 +97,7 @@ describe "MCP 2025-11-25 and 2026-07-28 support" do
       req = MCProtocol::DiscoverRequest.from_json(json)
       req.method.should eq("server/discover")
       req.id.should_not be_nil
-      meta = req.params.not_nil!.meta
+      meta = req.params.meta
       meta.should be_a(MCProtocol::RequestMetaObject)
       meta.protocol_version.should eq("2026-07-28") if meta.is_a?(MCProtocol::RequestMetaObject)
       MCProtocol::DiscoverRequest.from_json(req.to_json).method.should eq("server/discover")

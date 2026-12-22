@@ -4,6 +4,7 @@ module MCProtocol
     # Describes who the intended customer of this object or data is.
     #
     # It can include multiple entries to indicate content useful for multiple audiences (e.g., `["user", "assistant"]`).
+    getter lastModified : String?
     getter audience : Array(Role)?
     # Describes how important this data is for operating the server.
     #

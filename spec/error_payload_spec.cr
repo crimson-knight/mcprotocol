@@ -3,6 +3,11 @@ require "./spec_helper"
 private def check_error(type : T.class, code : Int32, data : String, required : Array(String)) forall T
   describe type do
     describe ".from_json" do
+      it "retains a string request id and the exact payload" do
+        json = %({"jsonrpc":"2.0","id":"r","error":{"code":#{code},"message":"bad","data":#{data}}})
+        JSON.parse(type.from_json(json).to_json).should eq(JSON.parse(json))
+      end
+
       context "at the boundary" do
         it "round-trips required data with no request id" do
           json = %({"jsonrpc":"2.0","error":{"code":#{code},"message":"bad","data":#{data}}})
@@ -36,6 +41,11 @@ check_error(MCProtocol::URLElicitationRequiredError, -32042, %({"extra":1,"elici
 
 describe MCProtocol::Errors do
   describe ".build" do
+    it "allows a header mismatch without a request id" do
+      response = MCProtocol::Errors::HeaderMismatchError.build("bad")
+      JSON.parse(response.to_json).should eq(JSON.parse(%({"jsonrpc":"2.0","error":{"code":-32020,"message":"bad"}})))
+    end
+
     context "at the boundary" do
       it "builds an unsupported version error" do
         data = MCProtocol::Errors::UnsupportedProtocolVersionData.new("x", ["y"])

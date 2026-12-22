@@ -34,7 +34,7 @@ module MCProtocol
     def initialize(@message : String, @requested_schema : ElicitRequestSchema, @mode : String = "form", @task : TaskMetadata? = nil, @meta : Hash(String, JSON::Any)? = nil)
     end
 
-    # :nodoc:
+    # Validates the discriminator on decoded messages.
     def after_initialize : Nil
       unless @mode == "form"
         raise JSON::SerializableError.new("expected mode \"form\", got #{@mode.inspect}", self.class.to_s, nil, 0, 0, nil)

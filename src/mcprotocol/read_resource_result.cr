@@ -25,9 +25,9 @@ module MCProtocol
     property cacheScope : String? = nil
     # This result property is reserved by the protocol to allow clients and servers to attach additional metadata to their responses.
     getter _meta : JSON::Any?
-    getter contents : Array(String)
+    getter contents : Array(TextResourceContents | BlobResourceContents)
 
-    def initialize(@contents : Array(String), @_meta : JSON::Any? = nil)
+    def initialize(@contents : Array(TextResourceContents | BlobResourceContents), @_meta : JSON::Any? = nil)
     end
 
     # Checks the allowed cacheScope values on the wire.

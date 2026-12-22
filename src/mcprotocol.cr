@@ -3,13 +3,15 @@ require "set"
 require "uri"
 require "./mcprotocol/**"
 
-# JSON converter for URI type
+# Converts between wire strings and URIs.
 module MCProtocol::URIConverter
+  # Reads one URI string.
   def self.from_json(parser : JSON::PullParser) : URI
     URI.parse(parser.read_string)
   end
 
-  def self.to_json(uri : URI, builder : JSON::Builder)
+  # Writes one URI string to the active document.
+  def self.to_json(uri : URI, builder : JSON::Builder) : Nil
     builder.string(uri.to_s)
   end
 end

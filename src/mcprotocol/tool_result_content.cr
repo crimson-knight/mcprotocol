@@ -37,7 +37,7 @@ module MCProtocol
     def initialize(@toolUseId : String, @content : Array(ContentBlock), @isError : Bool? = nil, @structuredContent : JSON::Any? = nil, @type : String = "tool_result", @meta : Hash(String, JSON::Any)? = nil)
     end
 
-    # :nodoc:
+    # Validates the discriminator on decoded messages.
     def after_initialize : Nil
       unless @type == "tool_result"
         raise JSON::SerializableError.new("expected type \"tool_result\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)

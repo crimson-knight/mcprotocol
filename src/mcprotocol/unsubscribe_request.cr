@@ -1,6 +1,9 @@
 module MCProtocol
   class UnsubscribeRequestParams
     include JSON::Serializable
+
+    @[JSON::Field(key: "_meta")]
+    property meta : LegacyRequestMetaObject? = nil
     # The URI of the resource to unsubscribe from.
     @[JSON::Field(converter: MCProtocol::URIConverter)]
     getter uri : URI

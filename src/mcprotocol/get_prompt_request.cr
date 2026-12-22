@@ -5,7 +5,6 @@ module MCProtocol
     @[JSON::Field(key: "_meta")]
     property meta : RequestMetadata? = nil
 
-
     # The client's answers to a previous `InputRequiredResult`, keyed as the
     # server keyed them.
     #

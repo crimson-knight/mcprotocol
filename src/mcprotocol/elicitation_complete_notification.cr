@@ -20,11 +20,19 @@ module MCProtocol
   class ElicitationCompleteNotification
     include JSON::Serializable
 
-    getter jsonrpc : String = "2.0"
-    getter method : String = "notifications/elicitation/complete"
+    getter jsonrpc : String
+    getter method : String
     getter params : ElicitationCompleteNotificationParams
 
     def initialize(@params : ElicitationCompleteNotificationParams, @jsonrpc : String = "2.0")
+      @method = "notifications/elicitation/complete"
+    end
+
+    # Checks the method discriminator before accepting the message.
+    def after_initialize : Nil
+      unless @method == "notifications/elicitation/complete"
+        raise JSON::SerializableError.new("expected method \"notifications/elicitation/complete\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

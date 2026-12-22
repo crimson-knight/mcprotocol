@@ -15,7 +15,7 @@ module MCProtocol
 
     # Requires correlation IDs for the 2025-11-25 error flow.
     def after_initialize : Nil
-      if @elicitations.any? { |item| item.elicitationId.nil? }
+      if @elicitations.any? { |elicitation| elicitation.elicitationId.nil? }
         raise JSON::SerializableError.new("Missing JSON attribute: elicitationId", self.class.to_s, "elicitations", 0, 0, nil)
       end
     end

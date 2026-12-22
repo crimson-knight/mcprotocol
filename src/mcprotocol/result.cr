@@ -1,6 +1,7 @@
 module MCProtocol
   class Result
     include JSON::Serializable
+    include JSON::Serializable::Unmapped
 
     # Indicates how the client should parse this result: `"complete"` or
     # `"input_required"`.

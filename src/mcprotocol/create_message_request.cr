@@ -4,10 +4,18 @@ module MCProtocol
     AllServers
     None
     ThisServer
+
+    # Emits the camel-case literals used by sampling requests.
+    def to_json(builder : JSON::Builder) : Nil
+      builder.string(to_s.camelcase(lower: true))
+    end
   end
 
   class CreateMessageRequestParams
     include JSON::Serializable
+
+    @[JSON::Field(key: "_meta")]
+    property meta : LegacyRequestMetaObject? = nil
 
     # Tools the client's model may call while servicing this sampling request.
     #
@@ -49,15 +57,16 @@ module MCProtocol
     # Settable so a client can assign an id before sending.
     property id : RequestId? = nil
     property jsonrpc : String?
-    getter method : String = "sampling/createMessage"
+    getter method : String
     getter params : CreateMessageRequestParams
 
     def initialize(@params : CreateMessageRequestParams)
+      @method = "sampling/createMessage"
     end
 
     # Guards union dispatch inside the `InputRequest` union, whose sibling
     # `ListRootsRequest` has no required fields and would otherwise match this.
-    # :nodoc:
+    # Validates the discriminator on decoded messages.
     def after_initialize : Nil
       unless @method == "sampling/createMessage"
         raise JSON::SerializableError.new("expected method \"sampling/createMessage\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)

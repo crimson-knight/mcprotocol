@@ -1,6 +1,9 @@
 module MCProtocol
   class InitializeRequestParams
     include JSON::Serializable
+
+    @[JSON::Field(key: "_meta")]
+    property meta : LegacyRequestMetaObject? = nil
     getter capabilities : ClientCapabilities
     getter clientInfo : Implementation
     # The latest version of the Model Context Protocol that the client supports. The client MAY decide to support older versions as well.

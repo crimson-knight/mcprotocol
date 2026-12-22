@@ -10,7 +10,7 @@ module MCProtocol
 
     getter error : Error
     getter id : RequestId?
-    getter jsonrpc : String = "2.0"
+    getter jsonrpc : String
 
     def initialize(@error : Error, @id : RequestId? = nil, @jsonrpc : String = "2.0")
     end

@@ -6,12 +6,20 @@ module MCProtocol
   class ListTasksRequest
     include JSON::Serializable
 
-    getter id : RequestId?
-    getter jsonrpc : String = "2.0"
-    getter method : String = "tasks/list"
+    getter id : RequestId
+    getter jsonrpc : String
+    getter method : String
     getter params : PaginatedRequestParams?
 
-    def initialize(@params : PaginatedRequestParams? = nil, @id : RequestId? = nil, @jsonrpc : String = "2.0")
+    def initialize(@params : PaginatedRequestParams?, @id : RequestId, @jsonrpc : String = "2.0")
+      @method = "tasks/list"
+    end
+
+    # Checks the method discriminator before accepting the message.
+    def after_initialize : Nil
+      unless @method == "tasks/list"
+        raise JSON::SerializableError.new("expected method \"tasks/list\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

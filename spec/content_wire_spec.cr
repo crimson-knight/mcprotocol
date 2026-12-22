@@ -2,6 +2,11 @@ require "./spec_helper"
 
 describe MCProtocol::ElicitRequest do
   describe ".from_json" do
+    it "retains the 2025 correlation id" do
+      json = %({"jsonrpc":"2.0","id":1,"method":"elicitation/create","params":{"mode":"url","url":"https://example.org","message":"go","elicitationId":"a"}})
+      JSON.parse(MCProtocol::ElicitRequest.from_json(json).to_json).should eq(JSON.parse(json))
+    end
+
     context "at the boundary" do
       { {MCProtocol::ElicitRequestURLParams, %("mode":"url","url":"https://example.org")}, {MCProtocol::ElicitRequestFormParams, %("mode":"form","requestedSchema":{"type":"object","properties":{}})}, {MCProtocol::ElicitRequestParams, %("requestedSchema":{"type":"object","properties":{}})} }.each do |type, fields|
         it "round-trips #{type} directly and within a retry" do
@@ -33,6 +38,25 @@ end
 
 describe "Sampling content" do
   describe ".from_json" do
+    it "keeps omitted structured output absent" do
+      json = %({"type":"tool_result","toolUseId":"1","content":[]})
+      JSON.parse(MCProtocol::ToolResultContent.from_json(json).to_json).should eq(JSON.parse(json))
+    end
+
+    context "at the boundary" do
+      it "accepts an empty collection of blocks" do
+        MCProtocol::SamplingMessage.from_json(%({"role":"user","content":[]})).content.should eq([] of MCProtocol::SamplingMessageContentBlock)
+      end
+    end
+
+    context "just past the boundary" do
+      it "requires a block or an array" do
+        expect_raises(JSON::SerializableError, "#content") do
+          MCProtocol::SamplingMessage.from_json(%({"role":"user","content":1}))
+        end
+      end
+    end
+
     text = %({"type":"text","text":"search"})
     use = %({"type":"tool_use","id":"1","name":"search","input":{}})
     {text, "[#{text},#{use}]", "[#{use},#{use.sub("1", "2")}]", "[]"}.each do |content|
@@ -54,6 +78,16 @@ end
 
 describe MCProtocol::ContentBlock do
   describe ".from_json" do
+    it "selects audio when the media shape also fits an image" do
+      MCProtocol::ContentBlock.from_json(%({"type":"audio","data":"AA","mimeType":"audio/wav"})).should be_a(MCProtocol::AudioContent)
+    end
+
+    context "at the boundary" do
+      it "accepts empty text" do
+        MCProtocol::ContentBlock.from_json(%({"type":"text","text":""})).should be_a(MCProtocol::TextContent)
+      end
+    end
+
     context "just past the boundary" do
       it "rejects video even with valid image fields" do
         json = %({"type":"video","data":"AA","mimeType":"video/mp4"})

@@ -55,7 +55,7 @@ module MCProtocol
     @[JSON::Field(ignore: true)]
     getter? mode_present : Bool = false
 
-    # :nodoc:
+    # Reads the branch selected by the optional mode.
     def self.from_json(parser : JSON::PullParser) : ElicitParams
       raw = parser.read_raw
       tag = from_json(raw)
@@ -68,7 +68,7 @@ module MCProtocol
       end
     end
 
-    # :nodoc:
+    # Writes the selected parameter type unchanged.
     def self.to_json(value : ElicitParams, builder : JSON::Builder) : Nil
       value.to_json(builder)
     end
@@ -86,18 +86,19 @@ module MCProtocol
 
     # The method name for elicitation requests
     @[JSON::Field(key: "method")]
-    getter method : String = "elicitation/create"
+    getter method : String
 
     # The elicitation parameters
     @[JSON::Field(key: "params", converter: MCProtocol::ElicitParamsConverter)]
     getter params : ElicitParams
 
     def initialize(@params : ElicitParams)
+      @method = "elicitation/create"
     end
 
     # Guards union dispatch inside the `InputRequest` union, whose sibling
     # `ListRootsRequest` has no required fields and would otherwise match this.
-    # :nodoc:
+    # Validates the discriminator on decoded messages.
     def after_initialize : Nil
       unless @method == "elicitation/create"
         raise JSON::SerializableError.new("expected method \"elicitation/create\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)

@@ -38,11 +38,19 @@ module MCProtocol
   class TaskStatusNotification
     include JSON::Serializable
 
-    getter jsonrpc : String = "2.0"
-    getter method : String = "notifications/tasks/status"
+    getter jsonrpc : String
+    getter method : String
     getter params : TaskStatusNotificationParams
 
     def initialize(@params : TaskStatusNotificationParams, @jsonrpc : String = "2.0")
+      @method = "notifications/tasks/status"
+    end
+
+    # Checks the method discriminator before accepting the message.
+    def after_initialize : Nil
+      unless @method == "notifications/tasks/status"
+        raise JSON::SerializableError.new("expected method \"notifications/tasks/status\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

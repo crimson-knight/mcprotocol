@@ -3,6 +3,12 @@ require "./spec_helper"
 private def check_tag(type : T.class, field : String, valid : String, fields : String, invalid : String = "other") forall T
   describe type do
     describe "#after_initialize" do
+      it "keeps #{field} through a second decoding" do
+        json = %({"#{field}":"#{valid}",#{fields}})
+        first = type.from_json(json)
+        type.from_json(first.to_json).to_json.should eq(first.to_json)
+      end
+
       context "at the boundary" do
         it "accepts #{field} #{valid}" do
           json = %({"#{field}":"#{valid}",#{fields}})

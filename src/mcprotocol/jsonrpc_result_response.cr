@@ -8,7 +8,7 @@ module MCProtocol
     include JSON::Serializable
 
     getter id : RequestId
-    getter jsonrpc : String = "2.0"
+    getter jsonrpc : String
     getter result : Result
 
     def initialize(@id : RequestId, @result : Result, @jsonrpc : String = "2.0")

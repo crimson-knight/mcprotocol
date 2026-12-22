@@ -22,11 +22,19 @@ module MCProtocol
   class SubscriptionsAcknowledgedNotification
     include JSON::Serializable
 
-    getter jsonrpc : String = "2.0"
-    getter method : String = "notifications/subscriptions/acknowledged"
+    getter jsonrpc : String
+    getter method : String
     getter params : SubscriptionsAcknowledgedNotificationParams
 
     def initialize(@params : SubscriptionsAcknowledgedNotificationParams, @jsonrpc : String = "2.0")
+      @method = "notifications/subscriptions/acknowledged"
+    end
+
+    # Checks the method discriminator before accepting the message.
+    def after_initialize : Nil
+      unless @method == "notifications/subscriptions/acknowledged"
+        raise JSON::SerializableError.new("expected method \"notifications/subscriptions/acknowledged\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
 end

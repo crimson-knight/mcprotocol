@@ -1,6 +1,9 @@
 module MCProtocol
   class SetLevelRequestParams
     include JSON::Serializable
+
+    @[JSON::Field(key: "_meta")]
+    property meta : LegacyRequestMetaObject? = nil
     # The level of logging that the client wants to receive from the server. The server should send all logs at this level and higher (i.e., more severe) to the client as notifications/message.
     getter level : LoggingLevel
 

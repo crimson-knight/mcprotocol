@@ -36,7 +36,7 @@ module MCProtocol
     # `type` discriminator, so without this guard a union parse would silently
     # decode audio as an image. Raising `JSON::SerializableError` lets Crystal's
     # union deserializer move on to the next candidate type.
-    # :nodoc:
+    # Validates the discriminator on decoded messages.
     def after_initialize : Nil
       unless @type == "audio"
         raise JSON::SerializableError.new("expected type \"audio\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)

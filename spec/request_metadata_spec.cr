@@ -3,6 +3,11 @@ require "./spec_helper"
 private def check_metadata(type : T.class, fields : String) forall T
   describe type do
     describe ".from_json" do
+      it "retains a string progress token" do
+        json = "{" + [fields, %("_meta":{"progressToken":"work"})].reject(&.empty?).join(",") + "}"
+        JSON.parse(type.from_json(json).to_json).should eq(JSON.parse(json))
+      end
+
       context "at the boundary" do
         {"", %("_meta":{"progressToken":0}), %("_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"progressToken":"p","traceparent":"abc","baggage":"k=v"})}.each do |metadata|
           it "preserves #{metadata.empty? ? "omitted metadata" : metadata}" do

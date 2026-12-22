@@ -9,17 +9,18 @@ module MCProtocol
   class DiscoverRequest
     include JSON::Serializable
 
-    getter id : RequestId?
-    getter jsonrpc : String = "2.0"
-    getter method : String = "server/discover"
-    getter params : RequestParams?
+    getter id : RequestId
+    getter jsonrpc : String
+    getter method : String
+    getter params : RequestParams
 
-    def initialize(@params : RequestParams? = nil, @id : RequestId? = nil, @jsonrpc : String = "2.0")
+    def initialize(@params : RequestParams, @id : RequestId, @jsonrpc : String = "2.0")
+      @method = "server/discover"
     end
 
     # Guards union dispatch: without this, a `server/discover` payload could be
     # decoded as a different all-optional request type.
-    # :nodoc:
+    # Validates the discriminator on decoded messages.
     def after_initialize : Nil
       unless @method == "server/discover"
         raise JSON::SerializableError.new("expected method \"server/discover\", got #{@method.inspect}", self.class.to_s, nil, 0, 0, nil)

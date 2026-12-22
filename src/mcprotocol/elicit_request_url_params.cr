@@ -38,7 +38,7 @@ module MCProtocol
     def initialize(@message : String, @url : String, @elicitationId : String? = nil, @mode : String = "url", @task : TaskMetadata? = nil, @meta : Hash(String, JSON::Any)? = nil)
     end
 
-    # :nodoc:
+    # Validates the discriminator on decoded messages.
     def after_initialize : Nil
       unless @mode == "url"
         raise JSON::SerializableError.new("expected mode \"url\", got #{@mode.inspect}", self.class.to_s, nil, 0, 0, nil)
