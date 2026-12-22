@@ -43,3 +43,49 @@ check_tag(MCProtocol::CreateMessageRequest, "method", "sampling/createMessage", 
 check_tag(MCProtocol::DiscoverRequest, "method", "server/discover", %("id":1,"jsonrpc":"2.0","params":{}))
 check_tag(MCProtocol::SubscriptionsListenRequest, "method", "subscriptions/listen", %("id":1,"jsonrpc":"2.0","params":{"notifications":{}}))
 check_tag(MCProtocol::InputRequiredResult, "resultType", "input_required", %("requestState":"x"), "complete")
+check_tag(MCProtocol::GetTaskRequest, "method", "tasks/get", %("id":1,"jsonrpc":"2.0","params":{"taskId":"t"}))
+check_tag(MCProtocol::GetTaskPayloadRequest, "method", "tasks/result", %("id":1,"jsonrpc":"2.0","params":{"taskId":"t"}))
+check_tag(MCProtocol::CancelTaskRequest, "method", "tasks/cancel", %("id":1,"jsonrpc":"2.0","params":{"taskId":"t"}))
+check_tag(MCProtocol::ListTasksRequest, "method", "tasks/list", %("id":1,"jsonrpc":"2.0"))
+check_tag(MCProtocol::ElicitationCompleteNotification, "method", "notifications/elicitation/complete", %("jsonrpc":"2.0","params":{"elicitationId":"e"}))
+check_tag(MCProtocol::SubscriptionsAcknowledgedNotification, "method", "notifications/subscriptions/acknowledged", %("jsonrpc":"2.0","params":{"notifications":{}}))
+check_tag(MCProtocol::TaskStatusNotification, "method", "notifications/tasks/status", %("jsonrpc":"2.0","params":{"taskId":"t","createdAt":"a","lastUpdatedAt":"b","status":"working","ttl":null}))
+
+private def check_choice(type : T.class, field : String, choices : Array(String), fields : String = "") forall T
+  describe type do
+    describe "#after_initialize" do
+      it "accepts #{choices.first}" do
+        json = %({#{fields}"#{field}":"#{choices.first}"})
+        JSON.parse(type.from_json(json).to_json)[field].should eq(choices.first)
+      end
+
+      context "at the boundary" do
+        choices[1..].each do |choice|
+          it "accepts #{choice}" do
+            json = %({#{fields}"#{field}":"#{choice}"})
+            JSON.parse(type.from_json(json).to_json)[field].should eq(choice)
+          end
+        end
+      end
+
+      context "just past the boundary" do
+        it "rejects an unknown #{field}" do
+          json = %({#{fields}"#{field}":"other"})
+          expect_raises(JSON::SerializableError, %(invalid #{field}: "other")) { type.from_json(json) }
+        end
+      end
+    end
+  end
+end
+
+check_choice(MCProtocol::Icon, "theme", %w(light dark), %("src":"https://example.org",))
+check_choice(MCProtocol::ToolChoice, "mode", %w(auto none required))
+check_choice(MCProtocol::ToolExecution, "taskSupport", %w(forbidden optional required))
+check_choice(MCProtocol::ElicitResult, "action", %w(accept cancel decline))
+check_choice(MCProtocol::CacheableResult, "cacheScope", %w(public private), %("ttlMs":0,"resultType":"complete",))
+check_choice(MCProtocol::DiscoverResult, "cacheScope", %w(public private), %("ttlMs":0,"resultType":"complete","supportedVersions":[],"capabilities":{},))
+check_choice(MCProtocol::ListToolsResult, "cacheScope", %w(public private), %("tools":[],))
+check_choice(MCProtocol::ListPromptsResult, "cacheScope", %w(public private), %("prompts":[],))
+check_choice(MCProtocol::ListResourcesResult, "cacheScope", %w(public private), %("resources":[],))
+check_choice(MCProtocol::ListResourceTemplatesResult, "cacheScope", %w(public private), %("resourceTemplates":[],))
+check_choice(MCProtocol::ReadResourceResult, "cacheScope", %w(public private), %("contents":[],))
