@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: Format, lint, build and specs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out pinned amber-lsp source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: amberframework/amber_cli
+          ref: 67951b2c23afaa92a3340db2276eea73f9a0dae8 # v2.0.28
+          path: .amber_cli_for_lint
+          persist-credentials: false
+
+      - name: Refresh apt package index
+        run: sudo apt-get update -q
+
+      - name: Install Crystal 1.22.3
+        uses: crystal-lang/install-crystal@47f17b5ecff0cc09e96fa95f5220311329bf4bc8 # v1.10.0
+        with:
+          crystal: 1.22.3
+
+      - name: Install shards (frozen)
+        run: shards install --frozen --skip-postinstall --skip-executables
+
+      - name: Check formatting
+        run: crystal tool format --check src spec
+
+      - name: Build pinned amber-lsp
+        working-directory: .amber_cli_for_lint
+        run: crystal build src/amber_lsp.cr --no-debug -o "$RUNNER_TEMP/amber-lsp"
+
+      - name: Remove temporary amber-lsp checkout
+        run: rm -rf .amber_cli_for_lint
+
+      - name: Lint repository with amber-lsp
+        run: >-
+          "$RUNNER_TEMP/amber-lsp" check --all --format github
+
+      - name: Lint changed lines with amber-lsp
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: >-
+          "$RUNNER_TEMP/amber-lsp" check --since "origin/$BASE_REF" --format github
+
+      - name: Warning-free library build
+        run: crystal build --no-codegen --warnings all --error-on-warnings src/mcprotocol.cr
+
+      - name: Run specs (warning-free)
+        run: crystal spec --warnings all --error-on-warnings
