@@ -1,28 +1,35 @@
-module MCProtocol
-  module Errors
-    # The server needs a client capability that the request's `_meta` did not declare.
-    #
-    # Introduced in MCP protocol version 2026-07-28, where capabilities are declared per-request rather than once at initialization. Renumbered from -32003 to -32021.
-    #
-    # NOTE: this is the JSON-RPC error *response* payload. The raisable Crystal
-    # exception of a similar name, where one exists, lives directly under
-    # `MCProtocol`.
-    class MissingRequiredClientCapabilityError
-      include JSON::Serializable
+module MCProtocol::Errors
+  # Describes the capabilities the client must provide.
+  struct MissingRequiredClientCapabilityData
+    include JSON::Serializable
+    include JSON::Serializable::Unmapped
 
-      CODE = -32021
+    CODE = -32021
 
-      getter error : Error
-      getter id : RequestId?
-      getter jsonrpc : String = "2.0"
+    getter requiredCapabilities : ClientCapabilities
 
-      def initialize(@error : Error, @id : RequestId? = nil, @jsonrpc : String = "2.0")
-      end
+    # Records the required error details.
+    def initialize(@requiredCapabilities : ClientCapabilities)
+    end
+  end
 
-      # Builds the response with this error class's allocated code.
-      def self.build(message : String, id : RequestId? = nil, data : JSON::Any? = nil) : self
-        new(Error.new(CODE.to_i64, message, data), id)
-      end
+  # Reports MissingRequiredClientCapability failures using JSON-RPC code -32021.
+  class MissingRequiredClientCapabilityError
+    include JSON::Serializable
+
+    CODE = MissingRequiredClientCapabilityData::CODE
+
+    getter error : Errors::RequiredErrorPayload(MissingRequiredClientCapabilityData)
+    getter id : RequestId?
+    getter jsonrpc : String
+
+    # Wraps typed error details in a JSON-RPC response.
+    def initialize(@error : Errors::RequiredErrorPayload(MissingRequiredClientCapabilityData), @id : RequestId? = nil, @jsonrpc : String = "2.0")
+    end
+
+    # Builds a response with its assigned code and required data.
+    def self.build(message : String, data : MissingRequiredClientCapabilityData, id : RequestId? = nil) : self
+      new(Errors::RequiredErrorPayload(MissingRequiredClientCapabilityData).new(message, data), id)
     end
   end
 end

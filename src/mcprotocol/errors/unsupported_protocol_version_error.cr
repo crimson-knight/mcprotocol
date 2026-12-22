@@ -1,28 +1,36 @@
-module MCProtocol
-  module Errors
-    # The client requested a protocol version the server does not support.
-    #
-    # Introduced in MCP protocol version 2026-07-28, replacing the version check that used to happen during the removed `initialize` handshake. Renumbered from -32004 to -32022.
-    #
-    # NOTE: this is the JSON-RPC error *response* payload. The raisable Crystal
-    # exception of a similar name, where one exists, lives directly under
-    # `MCProtocol`.
-    class UnsupportedProtocolVersionError
-      include JSON::Serializable
+module MCProtocol::Errors
+  # Names the rejected version and the versions the server supports.
+  struct UnsupportedProtocolVersionData
+    include JSON::Serializable
+    include JSON::Serializable::Unmapped
 
-      CODE = -32022
+    CODE = -32022
 
-      getter error : Error
-      getter id : RequestId?
-      getter jsonrpc : String = "2.0"
+    getter requested : String
+    getter supported : Array(String)
 
-      def initialize(@error : Error, @id : RequestId? = nil, @jsonrpc : String = "2.0")
-      end
+    # Records the required error details.
+    def initialize(@requested : String, @supported : Array(String))
+    end
+  end
 
-      # Builds the response with this error class's allocated code.
-      def self.build(message : String, id : RequestId? = nil, data : JSON::Any? = nil) : self
-        new(Error.new(CODE.to_i64, message, data), id)
-      end
+  # Reports UnsupportedProtocolVersion failures using JSON-RPC code -32022.
+  class UnsupportedProtocolVersionError
+    include JSON::Serializable
+
+    CODE = UnsupportedProtocolVersionData::CODE
+
+    getter error : Errors::RequiredErrorPayload(UnsupportedProtocolVersionData)
+    getter id : RequestId?
+    getter jsonrpc : String
+
+    # Wraps typed error details in a JSON-RPC response.
+    def initialize(@error : Errors::RequiredErrorPayload(UnsupportedProtocolVersionData), @id : RequestId? = nil, @jsonrpc : String = "2.0")
+    end
+
+    # Builds a response with its assigned code and required data.
+    def self.build(message : String, data : UnsupportedProtocolVersionData, id : RequestId? = nil) : self
+      new(Errors::RequiredErrorPayload(UnsupportedProtocolVersionData).new(message, data), id)
     end
   end
 end

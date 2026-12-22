@@ -298,7 +298,8 @@ describe "MCP 2025-11-25 and 2026-07-28 support" do
     end
 
     it "builds and round-trips an error response" do
-      resp = MCProtocol::Errors::UnsupportedProtocolVersionError.build("bad version", JSON::Any.new(1_i64))
+      data = MCProtocol::Errors::UnsupportedProtocolVersionData.new("bad", MCProtocol::SUPPORTED_PROTOCOL_VERSIONS)
+      resp = MCProtocol::Errors::UnsupportedProtocolVersionError.build("bad version", data, JSON::Any.new(1_i64))
       parsed = MCProtocol::Errors::UnsupportedProtocolVersionError.from_json(resp.to_json)
       parsed.error.code.should eq(-32022)
       parsed.error.message.should eq("bad version")
