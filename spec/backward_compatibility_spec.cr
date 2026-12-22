@@ -103,7 +103,7 @@ describe "Backward Compatibility Tests - MCP Protocol Versions" do
     end
 
     it "rejects elicitation requests in 2025-03-26" do
-      expect_raises(MCProtocol::UnsupportedProtocolVersionError, /Elicitation not supported/) do
+      expect_raises(MCProtocol::UnsupportedProtocolVersionError, "Method elicitation/create is unavailable in protocol version 2025-03-26") do
         MCProtocol.parse_message("{}", method: "elicitation/create", protocol_version: "2025-03-26")
       end
     end
@@ -273,7 +273,7 @@ describe "Backward Compatibility Tests - MCP Protocol Versions" do
 
   describe "Performance with Mixed Versions" do
     it "handles version detection efficiently" do
-      start_time = Time.monotonic
+      start_time = Time.instant
 
       # Simulate many version checks
       1000.times do
@@ -281,7 +281,7 @@ describe "Backward Compatibility Tests - MCP Protocol Versions" do
         MCProtocol.feature_available?("basic_protocol", "2025-03-26")
       end
 
-      end_time = Time.monotonic
+      end_time = Time.instant
       duration = end_time - start_time
 
       # Should be very fast (< 10ms for 2000 checks)
@@ -289,7 +289,7 @@ describe "Backward Compatibility Tests - MCP Protocol Versions" do
     end
 
     it "handles protocol negotiation efficiently" do
-      start_time = Time.monotonic
+      start_time = Time.instant
 
       # Simulate many negotiations
       100.times do
@@ -298,7 +298,7 @@ describe "Backward Compatibility Tests - MCP Protocol Versions" do
         MCProtocol.negotiate_protocol_version(nil)
       end
 
-      end_time = Time.monotonic
+      end_time = Time.instant
       duration = end_time - start_time
 
       # Should be very fast (< 5ms for 300 negotiations)

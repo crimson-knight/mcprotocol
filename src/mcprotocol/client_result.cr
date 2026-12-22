@@ -1,5 +1,6 @@
 require "./elicit_result"
 
 module MCProtocol
-  alias ClientResult = Result | CreateMessageResult | ListRootsResult | ElicitResult
+  # Covers client result types across the supported revisions.
+  alias ClientResult = Result | CreateMessageResult | ListRootsResult | ElicitResult | GetTaskResult | GetTaskPayloadResult | CancelTaskResult | ListTasksResult | CreateTaskResult
 end

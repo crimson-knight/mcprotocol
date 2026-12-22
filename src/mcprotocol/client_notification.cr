@@ -1,3 +1,4 @@
 module MCProtocol
-  alias ClientNotification = CancelledNotification | InitializedNotification | ProgressNotification | RootsListChangedNotification
+  # Covers client notification types across the supported revisions.
+  alias ClientNotification = CancelledNotification | InitializedNotification | ProgressNotification | RootsListChangedNotification | TaskStatusNotification
 end

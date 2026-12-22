@@ -96,7 +96,7 @@ describe "Integration Tests - MCP Protocol 2025-06-18" do
     it "handles large content arrays efficiently" do
       content_blocks = [] of MCProtocol::ContentBlock
 
-      start_time = Time.monotonic
+      start_time = Time.instant
 
       100.times do |i|
         content_blocks << MCProtocol::TextContent.new(
@@ -108,7 +108,7 @@ describe "Integration Tests - MCP Protocol 2025-06-18" do
       json = result.to_json
       parsed = MCProtocol::CallToolResult.from_json(json)
 
-      end_time = Time.monotonic
+      end_time = Time.instant
       duration = end_time - start_time
 
       duration.should be < 100.milliseconds

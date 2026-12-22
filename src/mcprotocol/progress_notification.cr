@@ -1,7 +1,11 @@
 module MCProtocol
   class ProgressNotificationParams
     include JSON::Serializable
+
+    @[JSON::Field(key: "_meta")]
+    property meta : NotificationMetaObject? = nil
     # The progress thus far. This should increase every time progress is made, even if the total is unknown.
+    property message : String? = nil
     getter progress : Float64
     # The progress token which was given in the initial request, used to associate this notification with the request that is proceeding.
     getter progressToken : ProgressToken
@@ -15,10 +19,6 @@ module MCProtocol
   # An out-of-band notification used to inform the receiver of a progress update for a long-running request.
   class ProgressNotification
     include JSON::Serializable
-    # JSON-RPC envelope fields. From MCP protocol version 2025-11-25 the schema
-    # models these on the message type itself rather than only on a wrapper.
-    # Settable so a client can assign an id before sending.
-    property id : RequestId? = nil
     property jsonrpc : String = "2.0"
     getter method : String = "notifications/progress"
     getter params : ProgressNotificationParams
