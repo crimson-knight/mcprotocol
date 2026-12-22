@@ -46,7 +46,7 @@ describe "Foundation Types" do
     it "creates capabilities with elicitation support" do
       elicitation_capability = JSON::Any.new({} of String => JSON::Any)
       capabilities = MCProtocol::ClientCapabilities.new(elicitation: elicitation_capability)
-      
+
       capabilities.elicitation.should_not be_nil
       capabilities.experimental.should be_nil
       capabilities.roots.should be_nil
@@ -75,7 +75,7 @@ describe "Foundation Types" do
     it "serializes to correct JSON with elicitation" do
       elicitation = JSON::Any.new({} of String => JSON::Any)
       capabilities = MCProtocol::ClientCapabilities.new(elicitation: elicitation)
-      
+
       json = capabilities.to_json
       json.should contain("\"elicitation\":")
     end
@@ -100,16 +100,16 @@ describe "Foundation Types" do
 
   describe "Union Type Updates" do
     describe MCProtocol::ServerRequest do
-             it "includes ElicitRequest in union" do
-         properties = Hash(String, MCProtocol::PrimitiveSchemaDefinition).new
-         properties["test"] = MCProtocol::StringSchema.new
+      it "includes ElicitRequest in union" do
+        properties = Hash(String, MCProtocol::PrimitiveSchemaDefinition).new
+        properties["test"] = MCProtocol::StringSchema.new
         schema = MCProtocol::ElicitRequestSchema.new(properties)
         params = MCProtocol::ElicitRequestParams.new("Test message", schema)
         elicit_request = MCProtocol::ElicitRequest.new(params)
 
-                 # Test that ElicitRequest can be used as ServerRequest
-         server_request = elicit_request.as(MCProtocol::ServerRequest)
-        
+        # Test that ElicitRequest can be used as ServerRequest
+        server_request = elicit_request.as(MCProtocol::ServerRequest)
+
         case server_request
         when MCProtocol::ElicitRequest
           server_request.method.should eq("elicitation/create")
@@ -123,8 +123,8 @@ describe "Foundation Types" do
       it "includes ElicitResult in union" do
         elicit_result = MCProtocol::ElicitResult.new("accept", {"test" => "value"} of String => String | Int32 | Bool)
 
-                 # Test that ElicitResult can be used as ClientResult
-         client_result = elicit_result.as(MCProtocol::ClientResult)
+        # Test that ElicitResult can be used as ClientResult
+        client_result = elicit_result.as(MCProtocol::ClientResult)
 
         case client_result
         when MCProtocol::ElicitResult
@@ -139,17 +139,17 @@ describe "Foundation Types" do
   describe "Naming Pattern Validation" do
     it "demonstrates programmatic vs display naming pattern" do
       # Test the BaseMetadata pattern that will be applied to many types
-      
+
       # Programmatic name - used by code
       programmatic = MCProtocol::BaseMetadata.new("user_authentication_service")
       programmatic.name.should eq("user_authentication_service")
       programmatic.title.should be_nil
-      
+
       # Display name - shown to users
       display = MCProtocol::BaseMetadata.new("user_authentication_service", "User Authentication Service")
       display.name.should eq("user_authentication_service")
       display.title.should eq("User Authentication Service")
-      
+
       # The pattern: name for code, title for humans
       # If title is missing, name is used as fallback
     end
@@ -157,15 +157,15 @@ describe "Foundation Types" do
     it "validates ResourceLink follows naming pattern" do
       # ResourceLink implements the BaseMetadata pattern
       link = MCProtocol::ResourceLink.new(
-        "user_data_csv", 
+        "user_data_csv",
         "file:///data/users.csv",
         title: "User Data Spreadsheet"
       )
-      
+
       # Programmatic identifier
       link.name.should eq("user_data_csv")
       # Human-readable display name
       link.title.should eq("User Data Spreadsheet")
     end
   end
-end 
+end

@@ -1,20 +1,23 @@
+# Legacy standalone tool. The shard ships hand-written types and no Crygen
+# dependency. Running this script replaces files in src/mcprotocol.
 require "crygen"
 require "json"
 
 schema = ARGV[0]? || "#{__DIR__}/../schema.json"
 json = JSON.parse(File.read(schema))
 
-`mkdir -p '#{__DIR__}/mcprotocol'`
+output = File.expand_path("../src/mcprotocol", __DIR__)
+Dir.mkdir_p(output)
 
-json.as_h["definitions"].as_h.each do |name, obj|
-  obj = obj.as_h
+json.as_h["definitions"].as_h.each do |name, definition|
+  obj = definition.as_h
 
   mcp = CGT::Module.new("MCProtocol")
 
   if obj["type"]? == "object"
     convert_obj(mcp, name, "", obj)
   else
-    type = convert_format(mcp, name, "", obj)
+    type = convert_format(mcp, name, "", definition)
 
     alias_type = CGT::Alias.new(name, [type])
 
@@ -27,10 +30,10 @@ json.as_h["definitions"].as_h.each do |name, obj|
     end
   end
 
-  File.write("#{__DIR__}/mcprotocol/#{name.underscore}.cr", mcp.generate)
+  File.write(File.join(output, "#{name.underscore}.cr"), mcp.generate)
 end
 
-def convert_obj(mcp, klass_name, param_name, obj)
+private def convert_obj(mcp : CGT::Module, klass_name : String, param_name : String, obj : Hash(String, JSON::Any)) : String
   obj_name = "#{klass_name}#{param_name.camelcase}"
 
   required = obj["required"]?.try(&.as_a?).try(&.map(&.as_s?)) || %w[]
@@ -42,23 +45,19 @@ def convert_obj(mcp, klass_name, param_name, obj)
   params.add_include("JSON::Serializable")
 
   if props = obj["properties"]?.try(&.as_h?)
-    props.each do |k, v|
-      type = convert_format(mcp, obj_name, k, v)
-      if !k.in?(required) && type && !v["const"]?
+    props.each do |field_name, field_schema|
+      type = convert_format(mcp, obj_name, field_name, field_schema)
+      if !field_name.in?(required) && !field_schema["const"]?
         type += "?"
       end
 
-      if type.nil?
-        raise "Could not generate type for #{klass_name} #{param_name}"
-      end
-
-      value = v["const"]?.try(&.as_s?).try { |i| "\"#{i}\"" }
+      value = field_schema["const"]?.try(&.as_s?).try { |i| "\"#{i}\"" }
       params.add_property(
         CGE::PropVisibility::Getter,
-        name: k,
+        name: field_name,
         type: type,
         value: value,
-        comment: v["description"]?.try(&.as_s?)
+        comment: field_schema["description"]?.try(&.as_s?)
       )
     end
   end
@@ -70,7 +69,7 @@ def convert_obj(mcp, klass_name, param_name, obj)
   obj_name
 end
 
-def convert_format(mcp : CGT::Module, klass_name, obj_name, obj)
+private def convert_format(mcp : CGT::Module, klass_name : String, obj_name : String, obj : JSON::Any) : String
   if ref = obj["$ref"]?.try(&.as_s?)
     return ref.lchop("#/definitions/")
   end
@@ -88,8 +87,8 @@ def convert_format(mcp : CGT::Module, klass_name, obj_name, obj)
       enum_klass.add_comment(docs)
     end
 
-    enum_obj.each do |item|
-      enum_klass.add_constant(item.camelcase)
+    enum_obj.each do |enum_value|
+      enum_klass.add_constant(enum_value.camelcase)
     end
 
     mcp.add_object(enum_klass)
@@ -111,7 +110,7 @@ def convert_format(mcp : CGT::Module, klass_name, obj_name, obj)
       return "JSON::Any"
     end
 
-    return convert_obj(mcp, klass_name, obj_name, obj)
+    return convert_obj(mcp, klass_name, obj_name, obj.as_h)
   when "array"
     if ref = obj["items"]?.try(&.as_h?).try(&.["$ref"]?).try(&.as_s?)
       return "Array(#{ref.lchop("#/definitions/")})"
@@ -133,7 +132,7 @@ def convert_format(mcp : CGT::Module, klass_name, obj_name, obj)
   "JSON::Any"
 end
 
-def initialize_method(klass, obj)
+private def initialize_method(klass : CGT::Class, obj : Hash(String, JSON::Any)) : Nil
   method = CGT::Method.new("initialize", "self")
   required = obj["required"]?.try(&.as_a?).try(&.map(&.as_s?)) || %w[]
 

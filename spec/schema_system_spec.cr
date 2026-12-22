@@ -147,4 +147,4 @@ describe "Schema Definition System" do
       schemas.size.should eq(4)
     end
   end
-end 
+end

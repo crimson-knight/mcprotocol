@@ -8,6 +8,11 @@ module MCProtocol
   class ResourceLink
     include JSON::Serializable
 
+    # Optional set of sized icons the client can display in a user interface.
+    #
+    # Introduced in MCP protocol version 2025-11-25 (the schema's `Icons` mixin).
+    property icons : Array(Icon)? = nil
+
     # This result property is reserved by the protocol to allow clients and servers to attach additional metadata to their responses.
     @[JSON::Field(key: "_meta", description: "See [specification/2025-06-18/basic/index#general-fields] for notes on _meta usage.")]
     getter meta : Hash(String, JSON::Any)?
@@ -34,7 +39,7 @@ module MCProtocol
     #
     # This can be used by Hosts to display file sizes and estimate context window usage.
     @[JSON::Field(key: "size")]
-    getter size : Int32?
+    getter size : UInt64?
 
     # Intended for UI and end-user contexts — optimized to be human-readable and easily understood,
     # even by those unfamiliar with domain-specific terminology.
@@ -47,13 +52,21 @@ module MCProtocol
 
     # The type identifier for resource links
     @[JSON::Field(key: "type")]
-    getter type : String = "resource_link"
+    getter type : String
 
     # The URI of this resource
     @[JSON::Field(key: "uri")]
     getter uri : String
 
-    def initialize(@name : String, @uri : String, @description : String? = nil, @mime_type : String? = nil, @size : Int32? = nil, @title : String? = nil, @annotations : AnnotatedAnnotations? = nil, @meta : Hash(String, JSON::Any)? = nil)
+    def initialize(@name : String, @uri : String, @description : String? = nil, @mime_type : String? = nil, @size : UInt64? = nil, @title : String? = nil, @annotations : AnnotatedAnnotations? = nil, @meta : Hash(String, JSON::Any)? = nil)
+      @type = "resource_link"
+    end
+
+    # Rejects a structurally similar content block with the wrong discriminator.
+    def after_initialize : Nil
+      unless @type == "resource_link"
+        raise JSON::SerializableError.new("expected type \"resource_link\", got #{@type.inspect}", self.class.to_s, nil, 0, 0, nil)
+      end
     end
   end
-end 
+end

@@ -1,9 +1,11 @@
 module MCProtocol
   class ResourceTemplateAnnotations
     include JSON::Serializable
+    include AnnotationPriority
     # Describes who the intended customer of this object or data is.
     #
     # It can include multiple entries to indicate content useful for multiple audiences (e.g., `["user", "assistant"]`).
+    getter lastModified : String?
     getter audience : Array(Role)?
     # Describes how important this data is for operating the server.
     #
@@ -19,11 +21,16 @@ module MCProtocol
   # A template description for resources available on the server.
   class ResourceTemplate
     include JSON::Serializable
-    
+
+    # Optional set of sized icons the client can display in a user interface.
+    #
+    # Introduced in MCP protocol version 2025-11-25 (the schema's `Icons` mixin).
+    property icons : Array(Icon)? = nil
+
     # This result property is reserved by the protocol to allow clients and servers to attach additional metadata to their responses.
     @[JSON::Field(key: "_meta", description: "See [specification/2025-06-18/basic/index#general-fields] for notes on _meta usage.")]
     getter meta : Hash(String, JSON::Any)?
-    
+
     getter annotations : ResourceTemplateAnnotations?
     # A description of what this template is for.
     #
@@ -33,7 +40,7 @@ module MCProtocol
     getter mimeType : String?
     # Intended for programmatic or logical use, but used as a display name in past specs or fallback (if title isn't present).
     getter name : String
-    
+
     # Intended for UI and end-user contexts — optimized to be human-readable and easily understood.
     # If not provided, the name field serves as the fallback for UI display.
     getter title : String?

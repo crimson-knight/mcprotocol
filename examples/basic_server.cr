@@ -12,18 +12,18 @@ class BasicMCPServer
         inputSchema: MCProtocol::ToolInputSchema.new(
           properties: JSON::Any.new({
             "operation" => JSON::Any.new({
-              "type" => JSON::Any.new("string"),
-              "enum" => JSON::Any.new(["add", "subtract", "multiply", "divide"].map { |s| JSON::Any.new(s) }),
-              "description" => JSON::Any.new("The arithmetic operation to perform")
+              "type"        => JSON::Any.new("string"),
+              "enum"        => JSON::Any.new(["add", "subtract", "multiply", "divide"].map { |s| JSON::Any.new(s) }),
+              "description" => JSON::Any.new("The arithmetic operation to perform"),
             }),
             "a" => JSON::Any.new({
-              "type" => JSON::Any.new("number"),
-              "description" => JSON::Any.new("First number")
+              "type"        => JSON::Any.new("number"),
+              "description" => JSON::Any.new("First number"),
             }),
             "b" => JSON::Any.new({
-              "type" => JSON::Any.new("number"), 
-              "description" => JSON::Any.new("Second number")
-            })
+              "type"        => JSON::Any.new("number"),
+              "description" => JSON::Any.new("Second number"),
+            }),
           }),
           required: ["operation", "a", "b"],
           type: "object"
@@ -35,20 +35,20 @@ class BasicMCPServer
         inputSchema: MCProtocol::ToolInputSchema.new(
           properties: JSON::Any.new({
             "name" => JSON::Any.new({
-              "type" => JSON::Any.new("string"),
-              "description" => JSON::Any.new("Name of the person to greet")
+              "type"        => JSON::Any.new("string"),
+              "description" => JSON::Any.new("Name of the person to greet"),
             }),
             "language" => JSON::Any.new({
-              "type" => JSON::Any.new("string"),
-              "enum" => JSON::Any.new(["english", "spanish", "french"].map { |s| JSON::Any.new(s) }),
+              "type"        => JSON::Any.new("string"),
+              "enum"        => JSON::Any.new(["english", "spanish", "french"].map { |s| JSON::Any.new(s) }),
               "description" => JSON::Any.new("Language for the greeting"),
-              "default" => JSON::Any.new("english")
-            })
+              "default"     => JSON::Any.new("english"),
+            }),
           }),
           required: ["name"],
           type: "object"
         )
-      )
+      ),
     ]
 
     # Define available resources
@@ -61,10 +61,10 @@ class BasicMCPServer
       ),
       MCProtocol::Resource.new(
         uri: URI.parse("file:///server/readme.md"),
-        name: "Server Documentation", 
+        name: "Server Documentation",
         description: "Documentation for this MCP server",
         mimeType: "text/markdown"
-      )
+      ),
     ]
 
     # Server configuration
@@ -86,15 +86,15 @@ class BasicMCPServer
   def run
     puts "Starting Basic MCP Server"
     puts "Type 'help' for available commands, 'quit' to exit"
-    
+
     loop do
       print "> "
       input = gets
       break unless input
-      
+
       command = input.strip
       break if command == "quit"
-      
+
       case command
       when "help"
         show_help
@@ -111,13 +111,14 @@ class BasicMCPServer
         puts "Type 'help' for available commands"
       end
     end
-    
+
     puts "Server stopped."
   end
 
-  def handle_message(json_data : String) : String
+  def handle_message(json_data : String) : String?
     begin
-      request = MCProtocol.parse_message(json_data)
+      request = MCProtocol.parse_message(json_data, protocol_version: MCProtocol::PROTOCOL_VERSION_2025_11_25)
+      return nil unless request.is_a?(MCProtocol::ClientRequest)
       response = process_request(request)
       response.to_json
     rescue ex : MCProtocol::ParseError
@@ -148,55 +149,55 @@ class BasicMCPServer
 
   private def handle_initialize_request(request : MCProtocol::InitializeRequest)
     puts "Initialize request from: #{request.params.clientInfo.name} v#{request.params.clientInfo.version}"
-    
+
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => {
+      "id"      => 1,
+      "result"  => {
         "protocolVersion" => request.params.protocolVersion,
-        "capabilities" => JSON.parse(@capabilities.to_json),
-        "serverInfo" => JSON.parse(@server_info.to_json)
-      }
+        "capabilities"    => JSON.parse(@capabilities.to_json),
+        "serverInfo"      => JSON.parse(@server_info.to_json),
+      },
     }
   end
 
   private def handle_list_tools_request(request : MCProtocol::ListToolsRequest)
     puts "Listing #{@tools.size} available tools"
-    
+
     {
-      "jsonrpc" => "2.0", 
-      "id" => 1,
-      "result" => {
-        "tools" => @tools.map { |tool| JSON.parse(tool.to_json) }
-      }
+      "jsonrpc" => "2.0",
+      "id"      => 1,
+      "result"  => {
+        "tools" => @tools.map { |tool| JSON.parse(tool.to_json) },
+      },
     }
   end
 
   private def handle_call_tool_request(request : MCProtocol::CallToolRequest)
     tool_name = request.params.name
     arguments = request.params.arguments
-    
+
     puts "Calling tool: #{tool_name}"
-    
+
     result = case tool_name
-    when "calculator"
-      handle_calculator_tool(arguments)
-    when "greet"
-      handle_greet_tool(arguments)
-    else
-      {
-        "content" => [{
-          "type" => "text",
-          "text" => "Unknown tool: #{tool_name}"
-        }],
-        "isError" => true
-      }
-    end
+             when "calculator"
+               handle_calculator_tool(arguments)
+             when "greet"
+               handle_greet_tool(arguments)
+             else
+               {
+                 "content" => [{
+                   "type" => "text",
+                   "text" => "Unknown tool: #{tool_name}",
+                 }],
+                 "isError" => true,
+               }
+             end
 
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => result
+      "id"      => 1,
+      "result"  => result,
     }
   end
 
@@ -209,46 +210,46 @@ class BasicMCPServer
       return {
         "content" => [{
           "type" => "text",
-          "text" => "Missing required arguments: operation, a, b"
+          "text" => "Missing required arguments: operation, a, b",
         }],
-        "isError" => true
+        "isError" => true,
       }
     end
 
     result = case operation
-    when "add"
-      a + b
-    when "subtract" 
-      a - b
-    when "multiply"
-      a * b
-    when "divide"
-      if b == 0
-        return {
-          "content" => [{
-            "type" => "text",
-            "text" => "Error: Division by zero"
-          }],
-          "isError" => true
-        }
-      end
-      a / b
-    else
-      return {
-        "content" => [{
-          "type" => "text",
-          "text" => "Unknown operation: #{operation}"
-        }],
-        "isError" => true
-      }
-    end
+             when "add"
+               a + b
+             when "subtract"
+               a - b
+             when "multiply"
+               a * b
+             when "divide"
+               if b == 0
+                 return {
+                   "content" => [{
+                     "type" => "text",
+                     "text" => "Error: Division by zero",
+                   }],
+                   "isError" => true,
+                 }
+               end
+               a / b
+             else
+               return {
+                 "content" => [{
+                   "type" => "text",
+                   "text" => "Unknown operation: #{operation}",
+                 }],
+                 "isError" => true,
+               }
+             end
 
     {
       "content" => [{
         "type" => "text",
-        "text" => "#{a} #{operation} #{b} = #{result}"
+        "text" => "#{a} #{operation} #{b} = #{result}",
       }],
-      "isError" => false
+      "isError" => false,
     }
   end
 
@@ -260,39 +261,39 @@ class BasicMCPServer
       return {
         "content" => [{
           "type" => "text",
-          "text" => "Missing required argument: name"
+          "text" => "Missing required argument: name",
         }],
-        "isError" => true
+        "isError" => true,
       }
     end
 
     greeting = case language
-    when "spanish"
-      "¡Hola, #{name}!"
-    when "french"
-      "Bonjour, #{name}!"
-    else
-      "Hello, #{name}!"
-    end
+               when "spanish"
+                 "¡Hola, #{name}!"
+               when "french"
+                 "Bonjour, #{name}!"
+               else
+                 "Hello, #{name}!"
+               end
 
     {
       "content" => [{
         "type" => "text",
-        "text" => greeting
+        "text" => greeting,
       }],
-      "isError" => false
+      "isError" => false,
     }
   end
 
   private def handle_list_resources_request(request : MCProtocol::ListResourcesRequest)
     puts "Listing #{@resources.size} available resources"
-    
+
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => {
-        "resources" => @resources.map { |resource| JSON.parse(resource.to_json) }
-      }
+      "id"      => 1,
+      "result"  => {
+        "resources" => @resources.map { |resource| JSON.parse(resource.to_json) },
+      },
     }
   end
 
@@ -301,16 +302,16 @@ class BasicMCPServer
     puts "Reading resource: #{uri}"
 
     content = case uri
-    when "file:///server/config.json"
-      {
-        "server" => "basic-mcp-server",
-        "version" => "1.0.0",
-        "tools" => @tools.size,
-        "resources" => @resources.size,
-        "started_at" => Time.utc.to_rfc3339
-      }.to_json
-    when "file:///server/readme.md"
-      <<-MD
+              when "file:///server/config.json"
+                {
+                  "server"     => "basic-mcp-server",
+                  "version"    => "1.0.0",
+                  "tools"      => @tools.size,
+                  "resources"  => @resources.size,
+                  "started_at" => Time.utc.to_rfc3339,
+                }.to_json
+              when "file:///server/readme.md"
+                <<-MD
       # Basic MCP Server
 
       This is a demonstration MCP server built with Crystal.
@@ -326,41 +327,41 @@ class BasicMCPServer
       ## Usage
       Send JSON-RPC 2.0 messages to interact with the server.
       MD
-    else
-      "Resource not found: #{uri}"
-    end
+              else
+                "Resource not found: #{uri}"
+              end
 
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => {
+      "id"      => 1,
+      "result"  => {
         "contents" => [{
-          "uri" => uri,
+          "uri"      => uri,
           "mimeType" => uri.ends_with?(".json") ? "application/json" : "text/markdown",
-          "text" => content
-        }]
-      }
+          "text"     => content,
+        }],
+      },
     }
   end
 
   private def handle_ping_request(request : MCProtocol::PingRequest)
     puts "Ping received"
-    
+
     {
       "jsonrpc" => "2.0",
-      "id" => 1,
-      "result" => {} of String => JSON::Any
+      "id"      => 1,
+      "result"  => {} of String => JSON::Any,
     }
   end
 
   private def create_error_response(code : Int32, message : String)
     {
       "jsonrpc" => "2.0",
-      "id" => nil,
-      "error" => {
-        "code" => code,
-        "message" => message
-      }
+      "id"      => nil,
+      "error"   => {
+        "code"    => code,
+        "message" => message,
+      },
     }
   end
 
@@ -412,7 +413,8 @@ class BasicMCPServer
     puts "\nTesting message: #{message}"
     puts "Response:"
     response = handle_message(message)
-    
+    return unless response
+
     # Pretty print the JSON response
     begin
       parsed = JSON.parse(response)
@@ -438,4 +440,4 @@ if ARGV.includes?("--help") || ARGV.includes?("-h")
 end
 
 server = BasicMCPServer.new
-server.run 
+server.run

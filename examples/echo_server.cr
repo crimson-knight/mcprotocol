@@ -10,19 +10,19 @@ class EchoMCPServer
       inputSchema: MCProtocol::ToolInputSchema.new(
         properties: JSON::Any.new({
           "message" => JSON::Any.new({
-            "type" => JSON::Any.new("string"),
-            "description" => JSON::Any.new("The message to echo back")
+            "type"        => JSON::Any.new("string"),
+            "description" => JSON::Any.new("The message to echo back"),
           }),
           "uppercase" => JSON::Any.new({
-            "type" => JSON::Any.new("boolean"),
+            "type"        => JSON::Any.new("boolean"),
             "description" => JSON::Any.new("Whether to convert message to uppercase"),
-            "default" => JSON::Any.new(false)
+            "default"     => JSON::Any.new(false),
           }),
           "prefix" => JSON::Any.new({
-            "type" => JSON::Any.new("string"),
+            "type"        => JSON::Any.new("string"),
             "description" => JSON::Any.new("Optional prefix to add to the message"),
-            "default" => JSON::Any.new("Echo: ")
-          })
+            "default"     => JSON::Any.new("Echo: "),
+          }),
         }),
         required: ["message"],
         type: "object"
@@ -42,14 +42,14 @@ class EchoMCPServer
   def run_stdio
     puts "Echo MCP Server started (stdio mode)"
     puts "Send JSON-RPC messages via stdin"
-    
+
     while line = STDIN.gets
       line = line.strip
       next if line.empty?
-      
+
       begin
         response = handle_message(line)
-        puts response
+        puts response if response
         STDOUT.flush
       rescue ex
         error = create_error_response(-32603, ex.message || "Unknown error")
@@ -59,25 +59,26 @@ class EchoMCPServer
     end
   end
 
-  def handle_message(json_data : String) : String
+  def handle_message(json_data : String) : String?
     begin
       # Parse the incoming JSON-RPC message
-      request = MCProtocol.parse_message(json_data)
-      
+      request = MCProtocol.parse_message(json_data, protocol_version: MCProtocol::PROTOCOL_VERSION_2025_11_25)
+      return nil unless request.is_a?(MCProtocol::ClientRequest)
+
       # Process the request and generate response
       response = case request
-      when MCProtocol::InitializeRequest
-        handle_initialize(request)
-      when MCProtocol::ListToolsRequest
-        handle_list_tools(request)
-      when MCProtocol::CallToolRequest
-        handle_call_tool(request)
-      when MCProtocol::PingRequest
-        handle_ping(request)
-      else
-        create_error_response(-32601, "Method not found: #{request.class}")
-      end
-      
+                 when MCProtocol::InitializeRequest
+                   handle_initialize(request)
+                 when MCProtocol::ListToolsRequest
+                   handle_list_tools(request)
+                 when MCProtocol::CallToolRequest
+                   handle_call_tool(request)
+                 when MCProtocol::PingRequest
+                   handle_ping(request)
+                 else
+                   create_error_response(-32601, "Method not found: #{request.class}")
+                 end
+
       response.to_json
     rescue ex : MCProtocol::ParseError
       create_error_response(-32700, "Parse error: #{ex.message || "Unknown parse error"}").to_json
@@ -91,47 +92,47 @@ class EchoMCPServer
   private def handle_initialize(request : MCProtocol::InitializeRequest)
     client_info = request.params.clientInfo
     puts "STDERR: Initialize from #{client_info.name} v#{client_info.version}" if STDERR
-    
+
     {
       "jsonrpc" => "2.0",
-      "id" => get_request_id(request),
-      "result" => {
+      "id"      => get_request_id(request),
+      "result"  => {
         "protocolVersion" => request.params.protocolVersion,
-        "capabilities" => JSON.parse(@capabilities.to_json),
-        "serverInfo" => JSON.parse(@server_info.to_json)
-      }
+        "capabilities"    => JSON.parse(@capabilities.to_json),
+        "serverInfo"      => JSON.parse(@server_info.to_json),
+      },
     }
   end
 
   private def handle_list_tools(request : MCProtocol::ListToolsRequest)
     puts "STDERR: Listing tools" if STDERR
-    
+
     {
       "jsonrpc" => "2.0",
-      "id" => get_request_id(request),
-      "result" => {
-        "tools" => [JSON.parse(@tool.to_json)]
-      }
+      "id"      => get_request_id(request),
+      "result"  => {
+        "tools" => [JSON.parse(@tool.to_json)],
+      },
     }
   end
 
   private def handle_call_tool(request : MCProtocol::CallToolRequest)
     tool_name = request.params.name
     arguments = request.params.arguments
-    
+
     puts "STDERR: Calling tool: #{tool_name}" if STDERR
 
     if tool_name != "echo"
       return {
         "jsonrpc" => "2.0",
-        "id" => get_request_id(request),
-        "result" => {
+        "id"      => get_request_id(request),
+        "result"  => {
           "content" => [{
             "type" => "text",
-            "text" => "Unknown tool: #{tool_name}"
+            "text" => "Unknown tool: #{tool_name}",
           }],
-          "isError" => true
-        }
+          "isError" => true,
+        },
       }
     end
 
@@ -148,24 +149,24 @@ class EchoMCPServer
 
     {
       "jsonrpc" => "2.0",
-      "id" => get_request_id(request),
-      "result" => {
+      "id"      => get_request_id(request),
+      "result"  => {
         "content" => [{
           "type" => "text",
-          "text" => result_text
+          "text" => result_text,
         }],
-        "isError" => false
-      }
+        "isError" => false,
+      },
     }
   end
 
   private def handle_ping(request : MCProtocol::PingRequest)
     puts "STDERR: Ping received" if STDERR
-    
+
     {
       "jsonrpc" => "2.0",
-      "id" => get_request_id(request),
-      "result" => {} of String => JSON::Any
+      "id"      => get_request_id(request),
+      "result"  => {} of String => JSON::Any,
     }
   end
 
@@ -177,11 +178,11 @@ class EchoMCPServer
   private def create_error_response(code : Int32, message : String)
     {
       "jsonrpc" => "2.0",
-      "id" => nil,
-      "error" => {
-        "code" => code,
-        "message" => message
-      }
+      "id"      => nil,
+      "error"   => {
+        "code"    => code,
+        "message" => message,
+      },
     }
   end
 
@@ -199,29 +200,30 @@ class EchoMCPServer
       print "> "
       input = gets
       break unless input
-      
+
       input = input.strip
       break if input == "quit"
       next if input.empty?
 
       begin
         response = handle_message(input)
+        next unless response
         puts "Response:"
-        
+
         # Pretty print the JSON response
         begin
           parsed = JSON.parse(response)
           puts parsed.to_pretty_json
         rescue
-          puts response
+          puts response if response
         end
       rescue ex
         puts "Error: #{ex.message || "Unknown error"}"
       end
-      
+
       puts ""
     end
-    
+
     puts "Goodbye!"
   end
 end
@@ -254,4 +256,4 @@ if ARGV.includes?("--interactive")
 else
   # Default to stdio mode
   server.run_stdio
-end 
+end
