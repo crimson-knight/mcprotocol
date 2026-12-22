@@ -12,9 +12,9 @@ module MCProtocol
     include JSON::Serializable
 
     @[JSON::Field(key: "_meta")]
-    getter meta : RequestMetaObject?
+    property meta : RequestMetadata?
 
-    def initialize(@meta : RequestMetaObject? = nil)
+    def initialize(@meta : RequestMetadata? = nil)
     end
   end
 end

@@ -2,6 +2,10 @@ module MCProtocol
   class ReadResourceRequestParams
     include JSON::Serializable
 
+    @[JSON::Field(key: "_meta")]
+    property meta : RequestMetadata? = nil
+
+
     # The client's answers to a previous `InputRequiredResult`, keyed as the
     # server keyed them.
     #
@@ -17,7 +21,7 @@ module MCProtocol
     @[JSON::Field(converter: MCProtocol::URIConverter)]
     getter uri : URI
 
-    def initialize(@uri : URI)
+    def initialize(@uri : URI, @meta : RequestMetadata? = nil)
     end
   end
 

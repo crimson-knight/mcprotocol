@@ -1,11 +1,15 @@
 module MCProtocol
   class PaginatedRequestParams
     include JSON::Serializable
+
+    @[JSON::Field(key: "_meta")]
+    property meta : RequestMetadata? = nil
+
     # An opaque token representing the current pagination position.
     # If provided, the server should return results starting after this cursor.
     getter cursor : String?
 
-    def initialize(@cursor : String? = nil)
+    def initialize(@cursor : String? = nil, @meta : RequestMetadata? = nil)
     end
   end
 

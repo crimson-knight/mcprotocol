@@ -3,14 +3,14 @@ module MCProtocol
     include JSON::Serializable
 
     @[JSON::Field(key: "_meta")]
-    getter meta : RequestMetaObject?
+    property meta : RequestMetadata?
 
     # Which server-to-client notifications this stream should carry. Required.
     #
     # Introduced in 2026-07-28.
     getter notifications : SubscriptionFilter
 
-    def initialize(@notifications : SubscriptionFilter, @meta : RequestMetaObject? = nil)
+    def initialize(@notifications : SubscriptionFilter, @meta : RequestMetadata? = nil)
     end
   end
 

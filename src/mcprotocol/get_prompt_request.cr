@@ -2,6 +2,10 @@ module MCProtocol
   class GetPromptRequestParams
     include JSON::Serializable
 
+    @[JSON::Field(key: "_meta")]
+    property meta : RequestMetadata? = nil
+
+
     # The client's answers to a previous `InputRequiredResult`, keyed as the
     # server keyed them.
     #
@@ -18,7 +22,7 @@ module MCProtocol
     # The name of the prompt or prompt template.
     getter name : String
 
-    def initialize(@name : String, @arguments : JSON::Any? = nil)
+    def initialize(@name : String, @arguments : JSON::Any? = nil, @meta : RequestMetadata? = nil)
     end
   end
 

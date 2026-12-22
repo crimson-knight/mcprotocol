@@ -2,6 +2,10 @@ module MCProtocol
   class CallToolRequestParams
     include JSON::Serializable
 
+    @[JSON::Field(key: "_meta")]
+    property meta : RequestMetadata? = nil
+
+
     # Present when the client is asking for this request to run as a task.
     #
     # Introduced in MCP protocol version 2025-11-25; removed from core in 2026-07-28.
@@ -21,7 +25,7 @@ module MCProtocol
     getter arguments : JSON::Any?
     getter name : String
 
-    def initialize(@name : String, @arguments : JSON::Any? = nil)
+    def initialize(@name : String, @arguments : JSON::Any? = nil, @meta : RequestMetadata? = nil)
     end
   end
 

@@ -9,7 +9,7 @@ module MCProtocol
     include JSON::Serializable
 
     @[JSON::Field(key: "_meta")]
-    getter meta : RequestMetaObject?
+    property meta : RequestMetadata?
 
     # The client's answers, keyed exactly as the server keyed `inputRequests`.
     #
@@ -21,7 +21,7 @@ module MCProtocol
     # Introduced in 2026-07-28.
     getter requestState : String?
 
-    def initialize(@meta : RequestMetaObject? = nil, @inputResponses : InputResponses? = nil, @requestState : String? = nil)
+    def initialize(@meta : RequestMetadata? = nil, @inputResponses : InputResponses? = nil, @requestState : String? = nil)
     end
   end
 end

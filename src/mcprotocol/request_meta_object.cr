@@ -51,3 +51,27 @@ module MCProtocol
     end
   end
 end
+
+module MCProtocol
+  # Carries pre-2026 progress metadata without inventing a version or capabilities.
+  struct LegacyRequestMetaObject
+    include JSON::Serializable
+    include JSON::Serializable::Unmapped
+
+    getter progressToken : ProgressToken?
+
+    # Builds metadata for a stateful peer.
+    def initialize(@progressToken : ProgressToken? = nil)
+    end
+
+    # Prevents a malformed modern envelope from falling back to the legacy arm.
+    def after_initialize : Nil
+      if json_unmapped.has_key?("io.modelcontextprotocol/protocolVersion") || json_unmapped.has_key?("io.modelcontextprotocol/clientCapabilities")
+        raise JSON::SerializableError.new("expected complete request metadata", self.class.to_s, nil, 0, 0, nil)
+      end
+    end
+  end
+
+  # Accepts either generation of per-request metadata.
+  alias RequestMetadata = RequestMetaObject | LegacyRequestMetaObject
+end

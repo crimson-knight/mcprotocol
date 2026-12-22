@@ -13,6 +13,10 @@ module MCProtocol
 
   class CompleteRequestParams
     include JSON::Serializable
+
+    @[JSON::Field(key: "_meta")]
+    property meta : RequestMetadata? = nil
+
     # The argument's information
     getter argument : CompleteRequestParamsArgument
 
@@ -22,7 +26,7 @@ module MCProtocol
     # Reference to the prompt or resource template for completion
     getter ref : PromptReference | ResourceTemplateReference
 
-    def initialize(@argument : CompleteRequestParamsArgument, @ref : PromptReference | ResourceTemplateReference, @context : Hash(String, JSON::Any)? = nil)
+    def initialize(@argument : CompleteRequestParamsArgument, @ref : PromptReference | ResourceTemplateReference, @context : Hash(String, JSON::Any)? = nil, @meta : RequestMetadata? = nil)
     end
   end
 

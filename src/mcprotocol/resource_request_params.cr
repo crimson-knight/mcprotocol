@@ -7,13 +7,13 @@ module MCProtocol
     include JSON::Serializable
 
     @[JSON::Field(key: "_meta")]
-    getter meta : Hash(String, JSON::Any)?
+    property meta : RequestMetadata?
 
     # The URI of the target resource.
     @[JSON::Field(converter: MCProtocol::URIConverter)]
     getter uri : URI
 
-    def initialize(@uri : URI, @meta : Hash(String, JSON::Any)? = nil)
+    def initialize(@uri : URI, @meta : RequestMetadata? = nil)
     end
   end
 end
