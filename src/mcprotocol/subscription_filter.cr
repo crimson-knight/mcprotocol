@@ -5,7 +5,7 @@ module MCProtocol
   # Introduced in MCP protocol version 2026-07-28, which replaced the HTTP GET
   # endpoint and the `resources/subscribe` / `resources/unsubscribe` RPCs with a
   # single long-lived POST-response stream.
-  class SubscriptionFilter
+  struct SubscriptionFilter
     include JSON::Serializable
 
     # Subscribe to `notifications/tools/list_changed`.

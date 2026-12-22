@@ -5,7 +5,7 @@ module MCProtocol
   # Removed from `Tool` in 2026-07-28, which moved tasks out of the core protocol
   # into the `io.modelcontextprotocol/tasks` extension. Retained here so that
   # 2025-11-25 peers remain representable.
-  class ToolExecution
+  struct ToolExecution
     include JSON::Serializable
 
     # Whether calling this tool as a task is `"forbidden"`, `"optional"` or
@@ -15,6 +15,13 @@ module MCProtocol
     getter taskSupport : String?
 
     def initialize(@taskSupport : String? = nil)
+    end
+
+    # Checks the allowed taskSupport values on the wire.
+    def after_initialize : Nil
+      if @taskSupport && @taskSupport != "forbidden" && @taskSupport != "optional" && @taskSupport != "required"
+        raise JSON::SerializableError.new("invalid taskSupport: #{@taskSupport.inspect}", self.class.to_s, "taskSupport", 0, 0, nil)
+      end
     end
   end
 end

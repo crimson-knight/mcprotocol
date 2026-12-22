@@ -3,7 +3,7 @@ module MCProtocol
   # under the `io.modelcontextprotocol/related-task` key.
   #
   # Introduced in MCP protocol version 2025-11-25; removed from core in 2026-07-28.
-  class RelatedTaskMetadata
+  struct RelatedTaskMetadata
     include JSON::Serializable
 
     # The id of the task this message relates to.

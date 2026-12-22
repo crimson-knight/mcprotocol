@@ -27,17 +27,27 @@ module MCProtocol
     getter instructions : String?
 
     # Always `"complete"` for a discover result. Required in 2026-07-28.
-    getter resultType : String = ResultType::COMPLETE
+    getter resultType : String
 
     # How long (ms) the client MAY cache this discovery response. Required in
     # 2026-07-28. `0` means treat as immediately stale.
-    getter ttlMs : Int64 = 0_i64
+    getter ttlMs : UInt64?
 
     # `"public"` or `"private"`; whether shared intermediaries may cache this
     # response across authorization contexts. Required in 2026-07-28.
-    getter cacheScope : String = "public"
+    getter cacheScope : String
 
-    def initialize(@supportedVersions : Array(String), @capabilities : ServerCapabilities, @instructions : String? = nil, @ttlMs : Int64 = 0_i64, @cacheScope : String = "public", @resultType : String = ResultType::COMPLETE, @meta : ResultMetaObject? = nil)
+    def initialize(@supportedVersions : Array(String), @capabilities : ServerCapabilities, @instructions : String? = nil, @ttlMs : UInt64? = 0_u64, @cacheScope : String = "public", @resultType : String = ResultType::COMPLETE, @meta : ResultMetaObject? = nil)
+    end
+
+    # Checks the allowed cacheScope values on the wire.
+    def after_initialize : Nil
+      if @ttlMs.nil?
+        raise JSON::SerializableError.new("Missing JSON attribute: ttlMs", self.class.to_s, "ttlMs", 0, 0, nil)
+      end
+      if @cacheScope != "private" && @cacheScope != "public"
+        raise JSON::SerializableError.new("invalid cacheScope: #{@cacheScope.inspect}", self.class.to_s, "cacheScope", 0, 0, nil)
+      end
     end
   end
 end

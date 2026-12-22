@@ -16,7 +16,7 @@ module MCProtocol
     #
     # Introduced in MCP protocol version 2026-07-28 (the `CacheableResult` interface),
     # where it is REQUIRED on this result.
-    property ttlMs : Int64? = nil
+    property ttlMs : UInt64? = nil
 
     # `"public"` (shared intermediaries MAY cache across authorization contexts)
     # or `"private"` (reusable only within the same authorization context).
@@ -31,6 +31,13 @@ module MCProtocol
     getter tools : Array(Tool)
 
     def initialize(@tools : Array(Tool), @_meta : JSON::Any? = nil, @nextCursor : String? = nil)
+    end
+
+    # Checks the allowed cacheScope values on the wire.
+    def after_initialize : Nil
+      if @cacheScope && @cacheScope != "private" && @cacheScope != "public"
+        raise JSON::SerializableError.new("invalid cacheScope: #{@cacheScope.inspect}", self.class.to_s, "cacheScope", 0, 0, nil)
+      end
     end
   end
 end

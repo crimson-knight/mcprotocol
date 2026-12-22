@@ -4,7 +4,7 @@ module MCProtocol
   # Introduced in MCP protocol version 2025-11-25. Attached to `Implementation`,
   # `Prompt`, `Resource`, `ResourceTemplate`, `ResourceLink` and `Tool` via their
   # `icons` field (the schema's `Icons` mixin interface).
-  class Icon
+  struct Icon
     include JSON::Serializable
 
     # A standard URI pointing to an icon resource. MUST be one of `http(s):`,
@@ -32,6 +32,13 @@ module MCProtocol
     getter theme : String?
 
     def initialize(@src : String, @mimeType : String? = nil, @sizes : Array(String)? = nil, @theme : String? = nil)
+    end
+
+    # Checks the allowed theme values on the wire.
+    def after_initialize : Nil
+      if @theme && @theme != "dark" && @theme != "light"
+        raise JSON::SerializableError.new("invalid theme: #{@theme.inspect}", self.class.to_s, "theme", 0, 0, nil)
+      end
     end
   end
 end

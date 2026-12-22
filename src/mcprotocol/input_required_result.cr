@@ -13,7 +13,7 @@ module MCProtocol
     getter meta : ResultMetaObject?
 
     # Always `"input_required"` for this result. Required in 2026-07-28.
-    getter resultType : String = ResultType::INPUT_REQUIRED
+    getter resultType : String
 
     # The requests the client must satisfy before retrying.
     #

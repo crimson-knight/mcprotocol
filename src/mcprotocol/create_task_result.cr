@@ -6,14 +6,15 @@ module MCProtocol
   class CreateTaskResult
     include JSON::Serializable
 
-    getter _meta : JSON::Any?
+    @[JSON::Field(key: "_meta")]
+    getter meta : MetaObject?
 
     # The task the server created.
     #
     # Introduced in 2025-11-25.
     getter task : Task
 
-    def initialize(@task : Task, @_meta : JSON::Any? = nil)
+    def initialize(@task : Task, @meta : MetaObject? = nil)
     end
   end
 end

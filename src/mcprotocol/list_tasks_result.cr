@@ -5,11 +5,12 @@ module MCProtocol
   class ListTasksResult
     include JSON::Serializable
 
-    getter _meta : JSON::Any?
+    @[JSON::Field(key: "_meta")]
+    getter meta : MetaObject?
     getter tasks : Array(Task)
     getter nextCursor : String?
 
-    def initialize(@tasks : Array(Task), @_meta : JSON::Any? = nil, @nextCursor : String? = nil)
+    def initialize(@tasks : Array(Task), @meta : MetaObject? = nil, @nextCursor : String? = nil)
     end
   end
 end

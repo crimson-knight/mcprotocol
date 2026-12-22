@@ -128,7 +128,7 @@ describe "MCP 2025-11-25 and 2026-07-28 support" do
         supportedVersions: MCProtocol::SUPPORTED_PROTOCOL_VERSIONS,
         capabilities: MCProtocol::ServerCapabilities.new,
         instructions: "hello",
-        ttlMs: 1000_i64,
+        ttlMs: 1000_u64,
       )
       JSON.parse(result.to_json)["supportedVersions"].as_a.size.should eq(3)
     end
@@ -229,7 +229,7 @@ describe "MCP 2025-11-25 and 2026-07-28 support" do
 
     it "emits the hints when set" do
       result = MCProtocol::ListToolsResult.new(tools: [] of MCProtocol::Tool)
-      result.ttlMs = 5000_i64
+      result.ttlMs = 5000_u64
       result.cacheScope = "public"
       result.resultType = MCProtocol::ResultType::COMPLETE
       parsed = JSON.parse(result.to_json)

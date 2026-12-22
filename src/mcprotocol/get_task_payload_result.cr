@@ -8,9 +8,10 @@ module MCProtocol
     include JSON::Serializable
     include JSON::Serializable::Unmapped
 
-    getter _meta : JSON::Any?
+    @[JSON::Field(key: "_meta")]
+    getter meta : MetaObject?
 
-    def initialize(@_meta : JSON::Any? = nil)
+    def initialize(@meta : MetaObject? = nil)
     end
   end
 end

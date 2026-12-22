@@ -34,21 +34,32 @@ module MCProtocol
     # always emitted.
     #
     # Introduced in 2025-11-25.
-    @[JSON::Field(emit_null: true)]
-    getter ttl : Int64?
+    @[JSON::Field(ignore: true)]
+    @ttl_present : Bool = false
+
+    @[JSON::Field(emit_null: true, presence: true)]
+    getter ttl : UInt64?
 
     # Hint, in milliseconds, for how long the client should wait before polling
     # `tasks/get` again.
     #
     # Introduced in 2025-11-25.
-    getter pollInterval : Int64?
+    getter pollInterval : UInt64?
 
     # Human-readable detail about the current status.
     #
     # Introduced in 2025-11-25.
     getter statusMessage : String?
 
-    def initialize(@taskId : String, @status : TaskStatus, @createdAt : String, @lastUpdatedAt : String, @ttl : Int64? = nil, @pollInterval : Int64? = nil, @statusMessage : String? = nil)
+    def initialize(@taskId : String, @status : TaskStatus, @createdAt : String, @lastUpdatedAt : String, @ttl : UInt64? = nil, @pollInterval : UInt64? = nil, @statusMessage : String? = nil)
+      @ttl_present = true
+    end
+
+    # Distinguishes an explicitly null lifetime from a missing required key.
+    def after_initialize : Nil
+      unless @ttl_present
+        raise JSON::SerializableError.new("Missing JSON attribute: ttl", self.class.to_s, "ttl", 0, 0, nil)
+      end
     end
   end
 end
