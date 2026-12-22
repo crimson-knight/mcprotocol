@@ -102,7 +102,7 @@ module MCProtocol
     PROTOCOL_VERSION_2025_03_26 => JUNE_METHODS - Set{"elicitation/create"},
   }
 
-  # Hand-rolled
+  # Associates each method with the request or notification, result, and parameter types.
   METHOD_TYPES = {
     "initialize" => {
       InitializeRequest, InitializeResult, InitializeRequestParams,
@@ -207,9 +207,11 @@ module MCProtocol
     },
   }
 
+  # Reports a missing, unknown, or conflicting method.
   class ParseError < Exception
   end
 
+  # Reports a negotiation failure or unavailable method.
   class UnsupportedProtocolVersionError < Exception
   end
 
@@ -248,29 +250,23 @@ module MCProtocol
     methods.includes?(method)
   end
 
-  # Checks whether a named feature exists in the given protocol revision.
+  # Records feature membership explicitly because later revisions remove features.
+  private BASE_FEATURES                = Set{"basic_protocol", "content_blocks"}
+  private STATEFUL_FEATURES            = Set{"initialize_handshake", "sessions", "logging_set_level", "resource_subscribe"}
+  private JUNE_FEATURES                = BASE_FEATURES + Set{"elicitation", "meta_fields", "base_metadata_pattern", "enhanced_tools"}
+  private NOVEMBER_FEATURES            = JUNE_FEATURES + Set{"icons", "tool_calls_in_sampling", "url_elicitation"}
+  private FEATURES_BY_PROTOCOL_VERSION = {
+    PROTOCOL_VERSION_2025_03_26 => BASE_FEATURES + STATEFUL_FEATURES,
+    PROTOCOL_VERSION_2025_06_18 => JUNE_FEATURES + STATEFUL_FEATURES,
+    PROTOCOL_VERSION_2025_11_25 => NOVEMBER_FEATURES + STATEFUL_FEATURES + Set{"tasks"},
+    PROTOCOL_VERSION_2026_07_28 => NOVEMBER_FEATURES + Set{"stateless", "server_discover", "mrtr", "cache_hints", "subscriptions_listen", "extensions"},
+  }
+
+  # Checks membership in the named revision's feature set.
   def self.feature_available?(feature : String, protocol_version : String = PROTOCOL_VERSION) : Bool
-    case feature
-    when "basic_protocol", "content_blocks"
-      KNOWN_PROTOCOL_VERSIONS.includes?(protocol_version)
-    when "elicitation", "meta_fields", "base_metadata_pattern", "enhanced_tools"
-      # Introduced in 2025-06-18 and carried forward.
-      SUPPORTED_PROTOCOL_VERSIONS.includes?(protocol_version)
-    when "icons", "tool_calls_in_sampling", "url_elicitation"
-      # Introduced in 2025-11-25 and carried forward.
-      protocol_version == PROTOCOL_VERSION_2025_11_25 || protocol_version == PROTOCOL_VERSION_2026_07_28
-    when "tasks"
-      # Core in 2025-11-25 only; moved to an extension in 2026-07-28.
-      protocol_version == PROTOCOL_VERSION_2025_11_25
-    when "stateless", "server_discover", "mrtr", "cache_hints", "subscriptions_listen", "extensions"
-      # Introduced in 2026-07-28.
-      protocol_version == PROTOCOL_VERSION_2026_07_28
-    when "initialize_handshake", "sessions", "logging_set_level", "resource_subscribe"
-      # Removed in 2026-07-28.
-      KNOWN_PROTOCOL_VERSIONS.includes?(protocol_version) && protocol_version != PROTOCOL_VERSION_2026_07_28
-    else
-      false
-    end
+    features = FEATURES_BY_PROTOCOL_VERSION[protocol_version]?
+    return false unless features
+    features.includes?(feature)
   end
 
   # Covers client and server messages and JSON-RPC errors.
